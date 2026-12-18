@@ -32,6 +32,13 @@
     border-radius: 10px;
   }
   .contador { text-align: center; color: #44566b; min-height: 1.2em; }
+  .llevame {
+    display: none; margin: 4px auto 0; cursor: pointer;
+    background: #166534; color: #ffffff; border: none;
+    font-size: 1.1rem; font-weight: bold; padding: 14px 22px; border-radius: 10px;
+  }
+  .llevame:hover, .llevame:focus { background: #14532d; }
+  .tarjeta.destacada { outline: 4px solid #e8a400; outline-offset: 2px; }
   h2 { color: #14532d; border-bottom: 3px solid #14532d; padding-bottom: 4px; margin-top: 34px; }
   .tarjetas {
     display: grid;
@@ -105,6 +112,7 @@
   <p class="subtitulo">Enlaces directos a las páginas oficiales de empleo, convocatorias y bolsas. Cada botón abre la página oficial en una pestaña nueva.</p>
   <input class="buscador" type="search" id="filtro" placeholder="Buscar: bolsa, conserje, universidad, BOJA..." aria-label="Buscar en las tarjetas">
   <p class="contador" id="contador"></p>
+  <button class="llevame" id="llevame" type="button">Llévame allí ↓</button>
 </header>
 
 <main id="contenido">
@@ -299,6 +307,7 @@
   var filtro = document.getElementById('filtro');
   var contador = document.getElementById('contador');
   var sinResultados = document.getElementById('sin-resultados');
+  var llevame = document.getElementById('llevame');
   var tarjetas = Array.prototype.slice.call(document.querySelectorAll('.tarjeta'));
   var secciones = Array.prototype.slice.call(document.querySelectorAll('main section'));
 
@@ -328,7 +337,23 @@
     contador.textContent = visibles === tarjetas.length
       ? tarjetas.length + ' enlaces'
       : visibles + ' de ' + tarjetas.length + ' enlaces';
+    llevame.style.display = (consulta !== '' && visibles > 0) ? 'block' : 'none';
+    tarjetas.forEach(function (tarjeta) { tarjeta.classList.remove('destacada'); });
   }
+
+  function irAlPrimerResultado() {
+    var primera = tarjetas.filter(function (tarjeta) {
+      return tarjeta.style.display !== 'none';
+    })[0];
+    if (!primera) { return; }
+    tarjetas.forEach(function (tarjeta) { tarjeta.classList.remove('destacada'); });
+    primera.classList.add('destacada');
+    primera.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  llevame.addEventListener('click', irAlPrimerResultado);
+  filtro.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); irAlPrimerResultado(); }
+  });
 
   // Favoritos y última visita, guardados en este dispositivo
   var favs = {};
