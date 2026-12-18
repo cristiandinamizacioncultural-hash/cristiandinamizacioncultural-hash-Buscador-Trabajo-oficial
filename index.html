@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Buscador de Empleo Público - Granada Capital</title>
+<title>Lanzadera de Empleo Público - Granada Capital</title>
+<meta name="description" content="Enlaces directos a las páginas oficiales de empleo público, convocatorias y bolsas de Granada capital.">
+<meta name="theme-color" content="#14532d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   * { box-sizing: border-box; }
   body {
@@ -63,6 +68,16 @@
     color: #8a1c1c;
     margin: 30px 0;
   }
+  .tarjeta { position: relative; }
+  .estrella {
+    position: absolute; top: 10px; right: 12px;
+    background: none; border: none; cursor: pointer;
+    font-size: 1.5rem; line-height: 1; color: #b6c2cf; padding: 4px;
+  }
+  .estrella.activa { color: #e8a400; }
+  .tarjeta h3 { padding-right: 34px; }
+  .ultima-visita { font-size: .85rem; color: #66788c; margin: 8px 0 0; }
+  .boton.secundario { background: #ffffff; color: #14532d; border: 2px solid #166534; margin-top: 8px; }
   footer {
     text-align: center;
     color: #44566b;
@@ -151,6 +166,7 @@
         <h3>SAS - Servicio Andaluz de Salud</h3>
         <p>Ofertas de empleo del SAS: bolsa de empleo temporal (inscripción por la Ventanilla Electrónica de Profesionales), oferta pública de empleo y traslados.</p>
         <a class="boton" href="https://www.sspa.juntadeandalucia.es/servicioandaluzdesalud/profesionales/ofertas-de-empleo" target="_blank" rel="noopener">Ver ofertas y bolsa SAS</a>
+        <a class="boton secundario" href="https://ws027.sspa.juntadeandalucia.es/solicitud/seleccion.asp?idap=2" target="_blank" rel="noopener">Entrar en la VEC (BolSAS)</a>
       </article>
       <article class="tarjeta">
         <h3>Junta de Andalucía - Empleo público</h3>
@@ -191,11 +207,27 @@
     </div>
   </section>
 
+  <section>
+    <h2>Trámites e inscripciones</h2>
+    <div class="tarjetas">
+      <article class="tarjeta">
+        <h3>Registro Electrónico General</h3>
+        <p>Para presentar solicitudes a cualquier administración, como la bolsa 26BAU del Ayuntamiento. Necesitas certificado digital o Cl@ve.</p>
+        <a class="boton" href="https://reg.redsara.es/" target="_blank" rel="noopener">Entrar en el Registro</a>
+      </article>
+      <article class="tarjeta">
+        <h3>Sede electrónica del Ayuntamiento</h3>
+        <p>Trámites municipales en línea: certificados de empadronamiento, instancias y carpeta ciudadana.</p>
+        <a class="boton" href="https://sede.granada.org/" target="_blank" rel="noopener">Entrar en la sede</a>
+      </article>
+    </div>
+  </section>
+
   <p class="sin-resultados" id="sin-resultados">Ninguna tarjeta coincide con esa búsqueda. Prueba con otra palabra.</p>
 </main>
 
 <footer>
-  <p>Enlaces verificados el 18 de diciembre de 2026. Ten a mano tu certificado digital o Cl@ve PIN: muchas inscripciones lo piden.</p>
+  <p>Enlaces revisados el 18 de diciembre de 2026. Ten a mano tu certificado digital o Cl@ve PIN: muchas inscripciones lo piden.</p>
 </footer>
 
 <script>
@@ -234,9 +266,60 @@
       : visibles + ' de ' + tarjetas.length + ' enlaces';
   }
 
+  // Favoritos y última visita, guardados en este dispositivo
+  var favs = {};
+  var visitas = {};
+  try {
+    favs = JSON.parse(localStorage.getItem('lanzadera-favoritos') || '{}');
+    visitas = JSON.parse(localStorage.getItem('lanzadera-visitas') || '{}');
+  } catch (e) {}
+  tarjetas.forEach(function (tarjeta) {
+    var titulo = tarjeta.querySelector('h3').textContent.trim();
+    tarjeta.dataset.titulo = titulo;
+    var estrella = document.createElement('button');
+    estrella.className = 'estrella' + (favs[titulo] ? ' activa' : '');
+    estrella.textContent = favs[titulo] ? '\u2605' : '\u2606';
+    estrella.title = 'Marcar como favorito';
+    estrella.setAttribute('aria-label', 'Marcar ' + titulo + ' como favorito');
+    estrella.addEventListener('click', function () {
+      if (favs[titulo]) { delete favs[titulo]; } else { favs[titulo] = 1; }
+      try { localStorage.setItem('lanzadera-favoritos', JSON.stringify(favs)); } catch (e) {}
+      ordenarFavoritos();
+    });
+    tarjeta.appendChild(estrella);
+    if (visitas[titulo]) {
+      var nota = document.createElement('p');
+      nota.className = 'ultima-visita';
+      nota.textContent = 'Última visita: ' + visitas[titulo];
+      tarjeta.appendChild(nota);
+    }
+    tarjeta.querySelectorAll('a.boton').forEach(function (enlace) {
+      enlace.addEventListener('click', function () {
+        visitas[titulo] = new Date().toLocaleDateString('es-ES');
+        try { localStorage.setItem('lanzadera-visitas', JSON.stringify(visitas)); } catch (e) {}
+      });
+    });
+  });
+  function ordenarFavoritos() {
+    tarjetas.forEach(function (tarjeta) {
+      var esFav = !!favs[tarjeta.dataset.titulo];
+      var estrella = tarjeta.querySelector('.estrella');
+      estrella.className = 'estrella' + (esFav ? ' activa' : '');
+      estrella.textContent = esFav ? '\u2605' : '\u2606';
+      tarjeta.style.order = esFav ? '-1' : '0';
+      tarjeta.style.borderColor = esFav ? '#e8a400' : '';
+    });
+  }
+  ordenarFavoritos();
+
   filtro.addEventListener('input', aplicarFiltro);
   aplicarFiltro();
 })();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
 </script>
 </body>
 </html>
