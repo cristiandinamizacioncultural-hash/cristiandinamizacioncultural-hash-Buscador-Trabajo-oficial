@@ -48,7 +48,7 @@
   }
   .tarjeta h3 { margin: 0 0 8px; font-size: 1.15rem; }
   .tarjeta p { margin: 0 0 14px; color: #33465c; flex-grow: 1; }
-  .tarjeta .aviso { color: #8a5a00; font-weight: bold; }
+  .aviso { color: #8a5a00; font-weight: bold; }
   .boton {
     display: block;
     text-align: center;
@@ -78,6 +78,18 @@
   .tarjeta h3 { padding-right: 34px; }
   .ultima-visita { font-size: .85rem; color: #66788c; margin: 8px 0 0; }
   .boton.secundario { background: #ffffff; color: #14532d; border: 2px solid #166534; margin-top: 8px; }
+  .intro-ia { color: #33465c; font-size: 1.05rem; }
+  .prompt {
+    background: #ffffff; border: 1px solid #d5dde5; border-radius: 12px;
+    padding: 16px 18px; margin-bottom: 12px;
+  }
+  .prompt p { margin: 0 0 12px; color: #1c2733; font-size: 1.05rem; }
+  .copiar {
+    display: block; width: 100%; text-align: center; cursor: pointer;
+    background: #ffffff; color: #14532d; border: 2px solid #166534;
+    font-size: 1.05rem; font-weight: bold; padding: 12px; border-radius: 10px;
+  }
+  .copiar:hover, .copiar:focus { background: #e7f2ea; }
   footer {
     text-align: center;
     color: #44566b;
@@ -223,6 +235,58 @@
     </div>
   </section>
 
+  <section>
+    <h2>Buscar trabajo con IA</h2>
+    <p class="intro-ia">La inteligencia artificial te ayuda a buscar ofertas, preparar el currículum y practicar entrevistas. Toca «Copiar texto» en la pregunta que quieras, abre una IA y pega el texto. <span class="aviso">Ojo:</span> la IA puede equivocarse; confirma siempre plazos y requisitos en la página oficial.</p>
+    <div class="tarjetas">
+      <article class="tarjeta">
+        <h3>Muse (Meta AI)</h3>
+        <p>Tu asistente personal: te conoce, vigila convocatorias por ti y te guía paso a paso en los trámites.</p>
+        <a class="boton" href="https://muse.ai/" target="_blank" rel="noopener">Abrir Muse</a>
+      </article>
+      <article class="tarjeta">
+        <h3>ChatGPT</h3>
+        <p>IA gratuita de OpenAI para redactar currículums, cartas de presentación y preparar entrevistas.</p>
+        <a class="boton" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir ChatGPT</a>
+      </article>
+      <article class="tarjeta">
+        <h3>Gemini</h3>
+        <p>IA gratuita de Google, buena para resumir convocatorias largas y explicar requisitos.</p>
+        <a class="boton" href="https://gemini.google.com/" target="_blank" rel="noopener">Abrir Gemini</a>
+      </article>
+      <article class="tarjeta">
+        <h3>Copilot</h3>
+        <p>IA gratuita de Microsoft, útil para mejorar textos y documentos de Word.</p>
+        <a class="boton" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Abrir Copilot</a>
+      </article>
+    </div>
+    <h2>Textos listos para copiar y pegar en la IA</h2>
+    <div class="prompt">
+      <p>Busca ofertas de trabajo de auxiliar administrativo en Granada capital abiertas ahora mismo. Para cada una dime: empresa u organismo, requisitos, plazo de inscripción y enlace oficial.</p>
+      <button class="copiar" type="button">Copiar texto</button>
+    </div>
+    <div class="prompt">
+      <p>Busca convocatorias y bolsas de empleo público en Granada capital para conserje, ordenanza, celador y mantenimiento de edificios. Dime requisitos, plazo y enlace oficial de cada una.</p>
+      <button class="copiar" type="button">Copiar texto</button>
+    </div>
+    <div class="prompt">
+      <p>Te voy a pegar mi currículum. Revísalo y dime qué mejorar para un puesto de auxiliar administrativo, manteniéndolo sencillo y de una página.</p>
+      <button class="copiar" type="button">Copiar texto</button>
+    </div>
+    <div class="prompt">
+      <p>Escríbeme una carta de presentación corta y sencilla para un puesto de conserje en Granada. Tengo experiencia en mantenimiento de edificios, recepción y atención al cliente.</p>
+      <button class="copiar" type="button">Copiar texto</button>
+    </div>
+    <div class="prompt">
+      <p>Hazme una entrevista de trabajo simulada para celador del SAS, una pregunta cada vez, y al final dime qué mejorar en mis respuestas.</p>
+      <button class="copiar" type="button">Copiar texto</button>
+    </div>
+    <div class="prompt">
+      <p>Explícame esta convocatoria de empleo público en palabras sencillas: quién puede apuntarse, qué documentos piden, cuál es el plazo y cómo se presenta la solicitud. Te pego el texto a continuación:</p>
+      <button class="copiar" type="button">Copiar texto</button>
+    </div>
+  </section>
+
   <p class="sin-resultados" id="sin-resultados">Ninguna tarjeta coincide con esa búsqueda. Prueba con otra palabra.</p>
 </main>
 
@@ -262,7 +326,7 @@
     });
     sinResultados.style.display = visibles === 0 ? 'block' : 'none';
     contador.textContent = visibles === tarjetas.length
-      ? tarjetas.length + ' enlaces oficiales'
+      ? tarjetas.length + ' enlaces'
       : visibles + ' de ' + tarjetas.length + ' enlaces';
   }
 
@@ -311,6 +375,32 @@
     });
   }
   ordenarFavoritos();
+
+  // Botones de copiar los textos para la IA
+  document.querySelectorAll('.prompt .copiar').forEach(function (boton) {
+    boton.addEventListener('click', function () {
+      var texto = boton.parentElement.querySelector('p').textContent.trim();
+      function hecho() {
+        boton.textContent = '\u00a1Copiado! Ahora abre una IA y pega el texto';
+        setTimeout(function () { boton.textContent = 'Copiar texto'; }, 3500);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(hecho).catch(function () { copiarManual(texto); hecho(); });
+      } else {
+        copiarManual(texto); hecho();
+      }
+    });
+  });
+  function copiarManual(texto) {
+    var area = document.createElement('textarea');
+    area.value = texto;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(area);
+  }
 
   filtro.addEventListener('input', aplicarFiltro);
   aplicarFiltro();
