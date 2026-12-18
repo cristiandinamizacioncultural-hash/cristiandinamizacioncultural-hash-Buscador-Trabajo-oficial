@@ -1,217 +1,242 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Buscador de Empleo Público - Granada Capital</title>
-    <style>
-        :root {
-            --primary: #1e3a8a;
-            --secondary: #0284c7;
-            --success: #16a34a;
-            --dark: #1f2937;
-            --light: #f3f4f6;
-        }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            color: var(--dark);
-            background-color: var(--light);
-            margin: 0;
-            padding: 20px;
-        }
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            background: #fff;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-        h1 {
-            color: var(--primary);
-            border-bottom: 3px solid var(--secondary);
-            padding-bottom: 10px;
-            text-align: center;
-        }
-        .intro {
-            background: #e0f2fe;
-            padding: 15px;
-            border-left: 5px solid var(--secondary);
-            margin-bottom: 25px;
-            border-radius: 0 4px 4px 0;
-        }
-        .category {
-            margin-bottom: 30px;
-        }
-        .category h2 {
-            color: var(--secondary);
-            font-size: 1.4rem;
-            background: #f8fafc;
-            padding: 10px;
-            border-radius: 4px;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 15px;
-        }
-        .card {
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            padding: 15px;
-            background: #fff;
-            transition: transform 0.2s, box-shadow 0.2s;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-        .card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-        }
-        .card h3 {
-            margin: 0 0 10px 0;
-            font-size: 1.1rem;
-            color: var(--primary);
-        }
-        .card p {
-            margin: 0 0 15px 0;
-            font-size: 0.9rem;
-            color: #64748b;
-        }
-        .btn {
-            display: inline-block;
-            background: var(--primary);
-            color: #fff;
-            text-align: center;
-            padding: 8px 12px;
-            text-decoration: none;
-            border-radius: 4px;
-            font-size: 0.9rem;
-            font-weight: bold;
-            transition: background 0.2s;
-        }
-        .btn:hover {
-            background: var(--secondary);
-        }
-        .btn-empresa {
-            background: var(--success);
-        }
-        .btn-empresa:hover {
-            background: #15803d;
-        }
-        footer {
-            text-align: center;
-            margin-top: 40px;
-            font-size: 0.85rem;
-            color: #64748b;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buscador de Empleo Público - Granada Capital</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #f4f6f8;
+    color: #1c2733;
+  }
+  header, main, footer { max-width: 1100px; margin: 0 auto; }
+  h1 { text-align: center; color: #14532d; margin-bottom: 6px; }
+  .subtitulo { text-align: center; color: #44566b; margin-top: 0; }
+  .buscador {
+    display: block;
+    width: 100%;
+    max-width: 640px;
+    margin: 18px auto 6px;
+    padding: 14px 16px;
+    font-size: 1.1rem;
+    border: 2px solid #14532d;
+    border-radius: 10px;
+  }
+  .contador { text-align: center; color: #44566b; min-height: 1.2em; }
+  h2 { color: #14532d; border-bottom: 3px solid #14532d; padding-bottom: 4px; margin-top: 34px; }
+  .tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+  }
+  .tarjeta {
+    background: #ffffff;
+    border: 1px solid #d5dde5;
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+  }
+  .tarjeta h3 { margin: 0 0 8px; font-size: 1.15rem; }
+  .tarjeta p { margin: 0 0 14px; color: #33465c; flex-grow: 1; }
+  .tarjeta .aviso { color: #8a5a00; font-weight: bold; }
+  .boton {
+    display: block;
+    text-align: center;
+    background: #166534;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 1.1rem;
+    font-weight: bold;
+    padding: 14px 12px;
+    border-radius: 10px;
+  }
+  .boton:hover, .boton:focus { background: #14532d; }
+  .sin-resultados {
+    display: none;
+    text-align: center;
+    font-size: 1.1rem;
+    color: #8a1c1c;
+    margin: 30px 0;
+  }
+  footer {
+    text-align: center;
+    color: #44566b;
+    margin-top: 40px;
+    border-top: 1px solid #d5dde5;
+    padding-top: 14px;
+  }
+</style>
 </head>
 <body>
+<header>
+  <h1>Lanzadera de Empleo Público - Granada Capital</h1>
+  <p class="subtitulo">Enlaces directos a las páginas oficiales de empleo, convocatorias y bolsas. Cada botón abre la página oficial en una pestaña nueva.</p>
+  <input class="buscador" type="search" id="filtro" placeholder="Buscar: bolsa, conserje, universidad, BOJA..." aria-label="Buscar en las tarjetas">
+  <p class="contador" id="contador"></p>
+</header>
 
-<div class="container">
-    <h1>Lanzadera de Empleo Público - Granada Capital</h1>
-    
-    <div class="intro">
-        <strong>💡 Consejos de Experto:</strong> Las plazas se publican bajo las siglas 
-        <em>OEP (Oferta de Empleo Público)</em> o en las secciones de <em>"Tablón de Anuncios / Sede Electrónica"</em>. 
-        Revisa especialmente las bolsas de trabajo abiertas o de urgencia.
+<main id="contenido">
+
+  <section>
+    <h2>Ayuntamiento y empresas municipales</h2>
+    <div class="tarjetas">
+      <article class="tarjeta">
+        <h3>Ayuntamiento de Granada</h3>
+        <p>Empleo público municipal: oferta de empleo, oposiciones, bolsas y novedades de procesos selectivos.</p>
+        <a class="boton" href="https://www.granada.org/inet/personal.nsf/81c4ab70801322e2c125796b0042aa16/d34cf83c7677832cc1257fd9003808e3?Navigate&amp;To=Prev" target="_blank" rel="noopener">Ver empleo público</a>
+      </article>
+      <article class="tarjeta">
+        <h3>GEGSA (deporte y cultura)</h3>
+        <p>Empresa municipal de deporte y cultura. <span class="aviso">No tiene página de empleo propia:</span> sus convocatorias se publican en el BOP de Granada y en la web del Ayuntamiento. Este botón abre su web oficial.</p>
+        <a class="boton" href="https://www.gegsa.es/" target="_blank" rel="noopener">Ir a la web de GEGSA</a>
+      </article>
+      <article class="tarjeta">
+        <h3>TG7 - Televisión municipal</h3>
+        <p>Televisión municipal de Granada. <span class="aviso">No tiene página de empleo propia:</span> cuando busca personal pide enviar el CV a info@tg7.es. Este botón abre su web oficial.</p>
+        <a class="boton" href="https://tg7.es/" target="_blank" rel="noopener">Ir a la web de TG7</a>
+      </article>
+      <article class="tarjeta">
+        <h3>Emasagra (agua)</h3>
+        <p>Procesos de selección de Emasagra con bases, plazos y envío de candidatura en línea.</p>
+        <a class="boton" href="https://www.emasagra.es/empleo" target="_blank" rel="noopener">Ver procesos de selección</a>
+      </article>
+      <article class="tarjeta">
+        <h3>Inagra / PreZero (limpieza y residuos)</h3>
+        <p>Concesionaria de limpieza viaria y recogida de residuos de Granada. <span class="aviso">Su antigua web ya no funciona:</span> las ofertas se publican en el portal de empleo de PreZero, su empresa matriz.</p>
+        <a class="boton" href="https://jobs.prezero.es/tu-en-prezero" target="_blank" rel="noopener">Ver empleo en PreZero</a>
+      </article>
     </div>
+  </section>
 
-    <!-- ADMINISTRACIÓN LOCAL -->
-    <div class="category">
-        <h2>🏛️ Ayuntamiento de Granada y Empresas Municipales</h2>
-        <div class="grid">
-            <div class="card">
-                <h3>Ayuntamiento de Granada</h3>
-                <p>Ofertas de empleo, oposiciones y bolsas de trabajo municipales vigentes.</p>
-                <a href="https://granada.org" target="_blank" class="btn">Ver Empleo Público</a>
-            </div>
-            <div class="card">
-                <h3>GEGSA</h3>
-                <p>Granada Eventos Globales S.A. Gestión de eventos y espacios culturales/deportivos.</p>
-                <a href="https://gegsa.es" target="_blank" class="btn btn-empresa">Web y Ofertas</a>
-            </div>
-            <div class="card">
-                <h3>TG7 (GEGSA Televisión)</h3>
-                <p>Televisión Municipal de Granada. Procesos de selección de personal técnico y periodístico.</p>
-                <a href="https://tg7.es" target="_blank" class="btn btn-empresa">Web Oficial</a>
-            </div>
-            <div class="card">
-                <h3>Emasagra (Participada)</h3>
-                <p>Empresa Municipal de Abastecimiento y Saneamiento de Granada.</p>
-                <a href="https://emasagra.es" target="_blank" class="btn btn-empresa">Trabaja con Nosotros</a>
-            </div>
-            <div class="card">
-                <h3>Inagra (Participada)</h3>
-                <p>Empresa encargada de la recogida de residuos y limpieza viaria en la capital.</p>
-                <a href="https://inagra.es" target="_blank" class="btn btn-empresa">Canal de Empleo</a>
-            </div>
-        </div>
+  <section>
+    <h2>Universidad e investigación</h2>
+    <div class="tarjetas">
+      <article class="tarjeta">
+        <h3>Universidad de Granada (PTGAS)</h3>
+        <p>Convocatorias de acceso libre del personal técnico, de gestión y de administración y servicios: auxiliar administrativo, conservación y mantenimiento, servicios generales...</p>
+        <a class="boton" href="https://serviciopas.ugr.es/acceso-empleo-publico/convocatorias-acceso-libre" target="_blank" rel="noopener">Ver convocatorias UGR</a>
+      </article>
+      <article class="tarjeta">
+        <h3>CSIC / IAA (investigación)</h3>
+        <p>Portal CONVOCA del CSIC para solicitar plazas y contratos, incluidos los centros de Granada como el Instituto de Astrofísica de Andalucía. Necesitas registrarte o entrar con Cl@ve.</p>
+        <a class="boton" href="https://www.convocatorias.csic.es/convoca/" target="_blank" rel="noopener">Entrar en CONVOCA</a>
+      </article>
+      <article class="tarjeta">
+        <h3>FIBAO (investigación sanitaria)</h3>
+        <p>Ofertas de empleo abiertas de la Fundación para la Investigación Biosanitaria de Andalucía Oriental.</p>
+        <a class="boton" href="https://www.fibao.es/ofertas/" target="_blank" rel="noopener">Ver ofertas FIBAO</a>
+      </article>
+      <article class="tarjeta">
+        <h3>Fundación Progreso y Salud</h3>
+        <p>Ofertas de empleo de la Fundación Progreso y Salud y del resto de entidades instrumentales de la Junta de Andalucía, con buscador por provincia y plazo abierto.</p>
+        <a class="boton" href="https://www.juntadeandalucia.es/organismos/fps/estructura/transparencia/empleo-publico/ofertas-empleo.html" target="_blank" rel="noopener">Ver ofertas FPS</a>
+      </article>
     </div>
+  </section>
 
-    <!-- UNIVERSIDAD Y EDUCACIÓN -->
-    <div class="category">
-        <h2>🎓 Universidad y Centros de Investigación</h2>
-        <div class="grid">
-            <div class="card">
-                <h3>Universidad de Granada (UGR)</h3>
-                <p>Puestos para PAS (Personal de Administración y Servicios) y PDI (Docente/Investigador).</p>
-                <a href="https://ugr.es" target="_blank" class="btn">Empleo PAS / UGR</a>
-            </div>
-            <div class="card">
-                <h3>CSIC - Granada</h3>
-                <p>Plazas en el Instituto de Astrofísica de Andalucía (IAA) o la Estación Experimental del Zaidín.</p>
-                <a href="https://csic.es" target="_blank" class="btn">Empleo IAA-CSIC</a>
-            </div>
-        </div>
+  <section>
+    <h2>Diputación y Junta de Andalucía</h2>
+    <div class="tarjetas">
+      <article class="tarjeta">
+        <h3>Diputación de Granada</h3>
+        <p>Plataforma oficial de inscripción en procesos selectivos y bolsas de empleo de la Diputación. Puede pedir certificado digital o Cl@ve.</p>
+        <a class="boton" href="https://dipgra.convoca.online/" target="_blank" rel="noopener">Ver procesos y bolsas</a>
+      </article>
+      <article class="tarjeta">
+        <h3>SAS - Servicio Andaluz de Salud</h3>
+        <p>Ofertas de empleo del SAS: bolsa de empleo temporal (inscripción por la Ventanilla Electrónica de Profesionales), oferta pública de empleo y traslados.</p>
+        <a class="boton" href="https://www.sspa.juntadeandalucia.es/servicioandaluzdesalud/profesionales/ofertas-de-empleo" target="_blank" rel="noopener">Ver ofertas y bolsa SAS</a>
+      </article>
+      <article class="tarjeta">
+        <h3>Junta de Andalucía - Empleo público</h3>
+        <p>Portal del empleo público de la Junta: oposiciones, Bolsa Única Común y área personal del opositor.</p>
+        <a class="boton" href="https://portalempleopublico.juntadeandalucia.es/" target="_blank" rel="noopener">Entrar en el portal</a>
+      </article>
+      <article class="tarjeta">
+        <h3>SAE - Servicio Andaluz de Empleo</h3>
+        <p>Área de gestión del SAE: ofertas de empleo, demanda de empleo, orientación y programas. Pulsa «Quiero trabajar».</p>
+        <a class="boton" href="https://ws054.juntadeandalucia.es/portalsae/inicio" target="_blank" rel="noopener">Ver ofertas del SAE</a>
+      </article>
     </div>
+  </section>
 
-    <!-- ADMINISTRACIÓN PROVINCIAL Y AUTONÓMICA -->
-    <div class="category">
-        <h2>🌍 Diputación y Junta de Andalucía en Granada</h2>
-        <div class="grid">
-            <div class="card">
-                <h3>Diputación de Granada</h3>
-                <p>Procesos selectivos para la provincia y sedes administrativas de la capital.</p>
-                <a href="https://dipgra.es" target="_blank" class="btn">Portal de Empleo</a>
-            </div>
-            <div class="card">
-                <h3>SAS (Servicio Andaluz de Salud)</h3>
-                <p>Bolsa de empleo y oposiciones para Hospitales (Virgen de las Nieves, Clínico San Cecilio).</p>
-                <a href="https://juntadeandalucia.es" target="_blank" class="btn">Bolsa del SAS</a>
-            </div>
-            <div class="card">
-                <h3>Junta de Andalucía (General)</h3>
-                <p>Delegaciones territoriales en Granada capital (Administración general).</p>
-                <a href="https://juntadeandalucia.es" target="_blank" class="btn">Web de Función Pública</a>
-            </div>
-        </div>
+  <section>
+    <h2>Estado y boletines oficiales</h2>
+    <div class="tarjetas">
+      <article class="tarjeta">
+        <h3>Empleo público del Estado (AGE)</h3>
+        <p>Buscador oficial de convocatorias de empleo público de toda España, con filtros por provincia (Granada), plazo abierto y bolsas.</p>
+        <a class="boton" href="https://administracion.gob.es/empleopublico/resultados-empleo" target="_blank" rel="noopener">Buscar convocatorias</a>
+      </article>
+      <article class="tarjeta">
+        <h3>SEPE - Empléate</h3>
+        <p>Portal de empleo del Servicio Público de Empleo Estatal: ofertas de empresas de toda España.</p>
+        <a class="boton" href="https://empleate.gob.es/" target="_blank" rel="noopener">Ver ofertas Empléate</a>
+      </article>
+      <article class="tarjeta">
+        <h3>BOJA</h3>
+        <p>Boletín Oficial de la Junta de Andalucía: aquí se publican las convocatorias de la Junta, el SAS y la Universidad.</p>
+        <a class="boton" href="https://www.juntadeandalucia.es/eboja/" target="_blank" rel="noopener">Consultar el BOJA</a>
+      </article>
+      <article class="tarjeta">
+        <h3>BOP Granada</h3>
+        <p>Boletín Oficial de la Provincia de Granada: aquí se publican las convocatorias del Ayuntamiento, la Diputación y las empresas municipales.</p>
+        <a class="boton" href="https://bop.dipgra.es/" target="_blank" rel="noopener">Consultar el BOP</a>
+      </article>
     </div>
+  </section>
 
-    <!-- SECTOR SANITARIO / BIOTECNOLÓGICO -->
-    <div class="category">
-        <h2>🔬 PTS y Entidades Públicas Tecnológicas</h2>
-        <div class="grid">
-            <div class="card">
-                <h3>Fundación Progreso y Salud</h3>
-                <p>Centros de investigación del Parque Tecnológico de la Salud (PTS).</p>
-                <a href="https://juntadeandalucia.es" target="_blank" class="btn btn-empresa">Ofertas de Empleo</a>
-            </div>
-            <div class="card">
-                <h3>FIBAO</h3>
-                <p>Fundación Alejandro Otero para la Investigación Biosanitaria en Andalucía Oriental.</p>
-                <a href="https://fibao.es" target="_blank" class="btn btn-empresa">Convocatorias FIBAO</a>
-            </div>
-        </div>
-    </div>
+  <p class="sin-resultados" id="sin-resultados">Ninguna tarjeta coincide con esa búsqueda. Prueba con otra palabra.</p>
+</main>
 
-    <footer>
-        <p>Actualizado para búsqueda activa en Granada Capital • Recuerda activar los certificados digitales o Clave PIN para las inscripciones.</p>
-    </footer>
-</div>
+<footer>
+  <p>Enlaces verificados el 18 de diciembre de 2026. Ten a mano tu certificado digital o Cl@ve PIN: muchas inscripciones lo piden.</p>
+</footer>
 
+<script>
+(function () {
+  var filtro = document.getElementById('filtro');
+  var contador = document.getElementById('contador');
+  var sinResultados = document.getElementById('sin-resultados');
+  var tarjetas = Array.prototype.slice.call(document.querySelectorAll('.tarjeta'));
+  var secciones = Array.prototype.slice.call(document.querySelectorAll('main section'));
+
+  function normalizar(texto) {
+    return texto.toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  tarjetas.forEach(function (tarjeta) {
+    tarjeta.dataset.texto = normalizar(tarjeta.textContent);
+  });
+
+  function aplicarFiltro() {
+    var consulta = normalizar(filtro.value.trim());
+    var visibles = 0;
+    tarjetas.forEach(function (tarjeta) {
+      var coincide = consulta === '' || tarjeta.dataset.texto.indexOf(consulta) !== -1;
+      tarjeta.style.display = coincide ? '' : 'none';
+      if (coincide) { visibles++; }
+    });
+    secciones.forEach(function (seccion) {
+      var alguna = seccion.querySelector('.tarjeta:not([style*="display: none"])');
+      seccion.style.display = alguna ? '' : 'none';
+    });
+    sinResultados.style.display = visibles === 0 ? 'block' : 'none';
+    contador.textContent = visibles === tarjetas.length
+      ? tarjetas.length + ' enlaces oficiales'
+      : visibles + ' de ' + tarjetas.length + ' enlaces';
+  }
+
+  filtro.addEventListener('input', aplicarFiltro);
+  aplicarFiltro();
+})();
+</script>
 </body>
 </html>
