@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fiestas de Noalejo</title><meta name="description" content="Todas las fiestas de Noalejo (Jaén), la Hoya del Salobral y los festivos que influyen en el pueblo.">
+<meta name="theme-color" content="#7a1f3d"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#2a0e3f;color:#fff}
+header{padding:28px 18px 20px;text-align:center;background:linear-gradient(160deg,#7a1f3d,#3b1454 70%);position:relative;overflow:hidden}
+.banderines{font-size:26px;letter-spacing:6px}h1{font-size:42px;margin:8px 0;line-height:1.05}
+.sub{max-width:640px;margin:0 auto;color:#ffe9f2}
+main{max-width:860px;margin:0 auto;padding:16px}
+.card{background:#3d1a5c;border:1px solid #6b3fa0;border-radius:18px;padding:18px;margin:14px 0}
+.proxima{background:#fff;color:#3b1454;text-align:center}
+.proxima .dias{font-size:54px;font-weight:800;color:#e63946}
+button{cursor:pointer;border:0;border-radius:999px;padding:12px 20px;font-weight:700;font-size:16px}
+.celebrar{background:#ff4d6d;color:#fff;font-size:20px;padding:14px 28px}
+.apuntarme{background:#ff4d6d;color:#fff;margin-top:10px}
+.controles{display:grid;gap:10px}input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #6b3fa0;font-size:16px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap}.filtros button{background:#5b2a86;color:#fff;padding:9px 14px;font-size:14px}
+.filtros button.activo{background:#ffd166;color:#3b1454}
+.fiesta h3{margin:4px 0;font-size:22px}.fecha{color:#ffd166;font-weight:700}.ambito{display:inline-block;background:#ffd166;color:#3b1454;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.orient{color:#ffc4d6;font-size:14px}.fav{background:transparent;color:#ffd166;font-size:24px;padding:4px;float:right}
+a{color:#ffd166}footer{text-align:center;padding:24px 16px 40px;color:#e9d5ff}
+.aviso{background:#fff3cd;color:#664d03;border-radius:14px;padding:14px;margin:14px auto;max-width:760px}
+.apunte{background:#2a0e3f;border-radius:12px;padding:12px;margin:8px 0}
+canvas#confeti{position:fixed;inset:0;pointer-events:none;z-index:99}
+</style></head><body>
+<header><div class="banderines">🔺🔸🔹🔺🔸🔹🔺🔸🔹</div>
+<h1>¡Fiestas de Noalejo!</h1>
+<p class="sub">Todas las fiestas del pueblo y de la Hoya del Salobral, y las de Andalucía y España que mandan en el calendario. Con botones para apuntarte a las actividades.</p>
+<p><button class="celebrar" onclick="confeti()">🎉 ¡A celebrar!</button></p></header>
+<main>
+<section class="card proxima" id="proxima"></section>
+<section class="card controles">
+<input id="buscar" type="search" placeholder="Busca una fiesta… por ejemplo: paella" aria-label="Buscar fiesta">
+<div class="filtros" id="ambitos"></div>
+<select id="mes" aria-label="Filtrar por mes"><option value="">Todos los meses</option></select>
+</section>
+<section id="lista"></section>
+<section class="card"><h2>Mis apuntes</h2><div id="apuntes"></div>
+<p>Tus apuntes y favoritas se guardan solo en tu móvil.</p></section>
+<section class="card"><h2>Ayuntamiento de Noalejo</h2>
+<p>Teléfono: <a href="tel:+34953306134">953 306 134</a></p>
+<p><a href="https://www.noalejo.es/" target="_blank" rel="noopener">Web oficial del Ayuntamiento</a> ·
+<a href="https://noalejo.sedelectronica.es/" target="_blank" rel="noopener">Sede electrónica</a></p></section>
+</main>
+<footer>
+<div class="aviso">Las fechas orientativas pueden cambiar cada año según el programa oficial del Ayuntamiento, pero la aplicación ya avisa de eso, y yo puedo actualizarla cuando salga cada programa.</div>
+<p>Aplicación gratuita hecha por Cristian Mindrut Mindrut dedicada al pueblo de Noalejo.</p>
+</footer>
+<canvas id="confeti"></canvas>
+<script>
+// m: mes, d: día (para cuenta atrás); orient: fecha orientativa
+const F=[
+{n:'Año Nuevo',a:'España',m:1,d:1,f:'1 de enero',t:'Primer día del año, festivo en toda España.'},
+{n:'Reyes Magos',a:'Noalejo',m:1,d:6,f:'6 de enero',t:'Cabalgata y llegada de Sus Majestades a Noalejo.'},
+{n:'San Antón',a:'Noalejo',m:1,d:17,f:'17 de enero (orientativa)',o:1,t:'Bendición de animales y hogueras en honor a San Antonio Abad.'},
+{n:'Carnaval',a:'Noalejo',m:2,d:15,f:'Febrero/marzo (orientativa)',o:1,t:'Disfraces, pasacalles y fiesta popular. La fecha cambia cada año.'},
+{n:'Día de Andalucía',a:'Andalucía',m:2,d:28,f:'28 de febrero',t:'Fiesta de la comunidad autónoma. En 2027 se traslada al 1 de marzo.'},
+{n:'Semana Santa',a:'Noalejo',m:4,d:2,f:'Marzo/abril (orientativa)',o:1,t:'Procesiones y actos religiosos. En 2026: Jueves Santo 2 y Viernes Santo 3 de abril; en 2027: 25 y 26 de marzo.'},
+{n:'Fiesta del Trabajo',a:'España',m:5,d:1,f:'1 de mayo',t:'Festivo nacional.'},
+{n:'Romería de la Virgen de la Cabeza',a:'Hoya del Salobral',m:5,d:10,f:'Mayo (orientativa)',o:1,t:'Romería de la aldea de la Hoya del Salobral, que forma parte del municipio de Noalejo.'},
+{n:'San Isidro',a:'Noalejo',m:5,d:15,f:'15 de mayo · fiesta local',t:'Fiesta local de Noalejo. En 2027 la fiesta local es el viernes 14 de mayo.'},
+{n:'Corpus Christi',a:'Noalejo',m:6,d:4,f:'Mayo/junio (orientativa)',o:1,t:'Procesión del Corpus por las calles del pueblo.'},
+{n:'San Juan',a:'Noalejo',m:6,d:24,f:'24 de junio (orientativa)',o:1,t:'Noche de San Juan y llegada del verano.'},
+{n:'Feria Real',a:'Noalejo',m:7,d:15,f:'Verano (orientativa)',o:1,t:'Feria de verano del pueblo, según programa oficial.'},
+{n:'Patronales de la Virgen de Belén',a:'Noalejo',m:8,d:15,f:'Tercer fin de semana de agosto (orientativa)',o:1,t:'Las fiestas más esperadas: procesiones de la patrona sábado y domingo, verbena popular, prefiestas y paella popular. Apúntate a la paella con el botón.'},
+{n:'Asunción de la Virgen',a:'España',m:8,d:15,f:'15 de agosto',t:'Festivo nacional, en plenas patronales. En 2027 se traslada al 16 de agosto.'},
+{n:'Exaltación de la Santa Cruz',a:'Noalejo',m:9,d:14,f:'14 de septiembre · fiesta local',t:'Fiesta local de Noalejo. En 2027 la fiesta local es el lunes 13 de septiembre.'},
+{n:'Santo Custodio',a:'Hoya del Salobral',m:10,d:2,f:'Octubre (orientativa)',o:1,t:'Fiesta de la aldea de la Hoya del Salobral.'},
+{n:'Rosario con antorchas',a:'Noalejo',m:10,d:7,f:'Octubre (orientativa)',o:1,t:'Rosario nocturno con antorchas por las calles.'},
+{n:'Fiesta Nacional de España',a:'España',m:10,d:12,f:'12 de octubre',t:'Festivo nacional.'},
+{n:'Todos los Santos',a:'España',m:11,d:1,f:'1 de noviembre',t:'Festivo nacional. En 2026 se traslada al 2 de noviembre.'},
+{n:'Día de la Constitución',a:'España',m:12,d:6,f:'6 de diciembre',t:'Festivo nacional. En 2026 se traslada al 7 de diciembre.'},
+{n:'Inmaculada Concepción',a:'España',m:12,d:8,f:'8 de diciembre',t:'Festivo nacional.'},
+{n:'Noalejo en Navidad',a:'Noalejo',m:12,d:15,f:'Mediados de diciembre a Reyes (orientativa)',o:1,t:'Programa municipal de Navidad: Plaza Don Pedro Menor, Plaza de España y Hogar del Pensionista.'},
+{n:'Navidad',a:'España',m:12,d:25,f:'25 de diciembre',t:'Festivo nacional.'},
+{n:'Nochevieja',a:'Noalejo',m:12,d:31,f:'31 de diciembre',t:'Campanadas y despedida del año.'},
+{n:'Jueves Santo',a:'Andalucía',m:4,d:2,f:'Semana Santa (orientativa)',o:1,t:'Festivo en Andalucía. 2026: 2 de abril · 2027: 25 de marzo.'},
+{n:'Viernes Santo',a:'España',m:4,d:3,f:'Semana Santa (orientativa)',o:1,t:'Festivo nacional. 2026: 3 de abril · 2027: 26 de marzo.'},
+{n:'Fiestas locales 2027',a:'Noalejo',m:5,d:14,f:'14 de mayo y 13 de septiembre de 2027',t:'Las dos fiestas locales de 2027 según el BOJA; también valen para la Hoya del Salobral.'}
+];
+const $=id=>document.getElementById(id);
+let ambito='Todas';
+const favs=JSON.parse(localStorage.getItem('favs')||'[]');
+let apuntes=JSON.parse(localStorage.getItem('apuntes')||'[]');
+const meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+meses.forEach((m,i)=>{const o=document.createElement('option');o.value=i+1;o.textContent=m;$('mes').appendChild(o)});
+['Todas','Noalejo','Hoya del Salobral','Andalucía','España','Favoritas'].forEach(a=>{
+ const b=document.createElement('button');b.textContent=a;if(a==='Todas')b.className='activo';
+ b.onclick=()=>{ambito=a;document.querySelectorAll('#ambitos button').forEach(x=>x.classList.remove('activo'));b.classList.add('activo');pintar()};
+ $('ambitos').appendChild(b)});
+function proximaFecha(f){const h=new Date();h.setHours(0,0,0,0);let d=new Date(h.getFullYear(),f.m-1,f.d);if(d<h)d=new Date(h.getFullYear()+1,f.m-1,f.d);return d}
+function pintarProxima(){const h=new Date();h.setHours(0,0,0,0);
+ const orden=[...F].sort((a,b)=>proximaFecha(a)-proximaFecha(b));const f=orden[0];
+ const dias=Math.round((proximaFecha(f)-h)/86400000);
+ $('proxima').innerHTML='<div>LA PRÓXIMA FIESTA ES…</div><h2>'+f.n+'</h2><div class="dias">'+(dias===0?'¡HOY!':dias)+'</div><div>'+(dias===0?'es la fiesta':dias===1?'día para celebrarla':'días para celebrarla')+'</div><p>'+f.f+'</p>'}
+function pintar(){const q=$('buscar').value.toLowerCase();const mes=$('mes').value;
+ const lista=F.filter(f=>(ambito==='Todas'||f.a===ambito||(ambito==='Favoritas'&&favs.includes(f.n)))&&(!mes||f.m==mes)&&(f.n+' '+f.t).toLowerCase().includes(q));
+ $('lista').innerHTML=lista.length?lista.map(f=>'<article class="card fiesta"><button class="fav" aria-label="Favorita" onclick="fav(\''+f.n.replace(/'/g,"\\'")+'\')">'+(favs.includes(f.n)?'★':'☆')+'</button><span class="ambito">'+f.a+'</span><h3>'+f.n+'</h3><div class="fecha">'+f.f+'</div><p>'+f.t+'</p>'+(f.o?'<p class="orient">Fecha orientativa: confírmala con el programa oficial del Ayuntamiento.</p>':'')+'<button class="apuntarme" onclick="apuntarse(\''+f.n.replace(/'/g,"\\'")+'\')">Quiero apuntarme</button></article>').join(''):'<div class="card">No hay fiestas con ese filtro.</div>';
+ pintarApuntes()}
+function fav(n){const i=favs.indexOf(n);i>=0?favs.splice(i,1):favs.push(n);localStorage.setItem('favs',JSON.stringify(favs));pintar()}
+function apuntarse(n){const nombre=prompt('Tu nombre para apuntarte a «'+n+'»:');if(!nombre)return;
+ const contacto=prompt('Tu teléfono o correo de contacto:')||'';
+ apuntes.push({fiesta:n,nombre,contacto,fecha:new Date().toLocaleDateString('es-ES')});
+ localStorage.setItem('apuntes',JSON.stringify(apuntes));pintar();confeti();
+ alert('¡Apunte guardado en tu móvil! En «Mis apuntes» tienes el correo y la llamada al Ayuntamiento para confirmarlo.')}
+function pintarApuntes(){$('apuntes').innerHTML=apuntes.length?apuntes.map((a,i)=>{
+ const asunto=encodeURIComponent('Inscripción: '+a.fiesta);
+ const cuerpo=encodeURIComponent('Hola, soy '+a.nombre+'. Quiero apuntarme a «'+a.fiesta+'». Mi contacto: '+a.contacto);
+ return '<div class="apunte"><strong>'+a.fiesta+'</strong> — '+a.nombre+' ('+a.fecha+')<br><a href="mailto:noalejoayuntamiento@gmail.com?subject='+asunto+'&body='+cuerpo+'">Preparar correo al Ayuntamiento</a> · <a href="tel:+34953306134">Llamar 953 306 134</a> · <a href="#" onclick="borrar('+i+');return false">Borrar</a></div>'}).join(''):'<p>Todavía no te has apuntado a nada.</p>'}
+function borrar(i){apuntes.splice(i,1);localStorage.setItem('apuntes',JSON.stringify(apuntes));pintar()}
+$('buscar').oninput=pintar;$('mes').onchange=pintar;
+function confeti(){const c=$('confeti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const cols=['#e63946','#f4a261','#ffd166','#2a9d8f','#4361ee','#f15bb5'];
+ const ps=Array.from({length:160},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,w:6+Math.random()*8,h:8+Math.random()*10,vy:2+Math.random()*4,vx:-2+Math.random()*4,r:Math.random()*Math.PI,col:cols[Math.floor(Math.random()*cols.length)]}));
+ let t=0;(function anim(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.r+=.05;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.col;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});if(++t<220)requestAnimationFrame(anim);else x.clearRect(0,0,c.width,c.height)})()}
+pintarProxima();pintar();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>

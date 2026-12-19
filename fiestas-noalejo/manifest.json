@@ -1,0 +1,19 @@
+{
+  "background_color": "#3b1454",
+  "description": "Todas las fiestas de Noalejo (Jaén), la Hoya del Salobral y los festivos que influyen en el pueblo.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "icon.svg",
+      "type": "image/svg+xml"
+    }
+  ],
+  "lang": "es",
+  "name": "Fiestas de Noalejo",
+  "scope": ".",
+  "short_name": "Fiestas Noalejo",
+  "start_url": ".",
+  "theme_color": "#7a1f3d"
+}
