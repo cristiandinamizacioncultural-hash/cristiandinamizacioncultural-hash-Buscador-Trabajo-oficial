@@ -106,3 +106,12 @@ con «Elegir de la galería» o «Elegir de Descargas / archivos»). Aviso de
 revisar que el nombre de la tienda se lea bien en el logotipo generado.
 Sin IA dentro de la página ni claves de pago: solo el texto listo para la
 herramienta gratuita externa, como la mejora de foto de producto.
+
+## Botón activo de la navegación superior (v7, 20/12/2026)
+
+Los botones de arriba (Escaparate, Carrito, Mi panel, Control y Mi cuenta /
+Crear mi tienda gratis) marcan la vista actual: el botón activo se queda con
+fondo verde oscuro, texto blanco en negrita y borde claro
+(`aria-current="page"`), y el marcado se actualiza al cambiar de vista,
+también cuando se llega por otros caminos (añadir al carrito, registrarse,
+entrar en Mi panel o en Control, cerrar sesión).

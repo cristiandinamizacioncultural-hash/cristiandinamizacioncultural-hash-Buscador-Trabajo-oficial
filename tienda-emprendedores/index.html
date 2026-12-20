@@ -17,6 +17,10 @@ header b{font-size:17px;margin-right:auto}
 button{background:var(--verde);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:15px;cursor:pointer}
 button.sec{background:#fff;color:var(--verde2);border:1px solid var(--borde)}
 button.mini{padding:6px 10px;font-size:13px;border-radius:8px}
+/* Navegación superior: el botón de la vista actual queda marcado */
+header button.nav{transition:background .15s,color .15s,box-shadow .15s}
+header button.nav.activo,header button.nav[aria-current="page"]{background:var(--verde2);color:#fff;border-color:#fff;box-shadow:inset 0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.25);font-weight:700}
+header button.nav:focus-visible{outline:3px solid var(--dorado);outline-offset:2px}
 button.peligro{background:var(--rojo)}button:disabled{opacity:.5}
 main{max-width:1000px;margin:auto;padding:16px}
 .aviso{background:#fff8e1;border:1px solid var(--dorado);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px}
@@ -114,11 +118,11 @@ input,select,textarea{min-width:0}
 <body>
 <header><div class="fila">
 <b>🛍️ Tienda para emprendedores</b>
-<button class="sec mini" onclick="ver('escaparate')">Escaparate</button>
-<button class="sec mini" onclick="ver('carrito')">Carrito (<span id="ncarrito">0</span>)</button>
-<button class="sec mini" id="btnPanel" onclick="ver('panel')">Mi panel</button>
-<button class="sec mini" onclick="ver('control')">Control</button>
-<button class="sec mini" id="btnCuenta" onclick="ver('cuenta')">Crear mi tienda gratis</button>
+<button class="sec mini nav activo" data-vista="escaparate" aria-current="page" onclick="ver('escaparate')">Escaparate</button>
+<button class="sec mini nav" data-vista="carrito" onclick="ver('carrito')">Carrito (<span id="ncarrito">0</span>)</button>
+<button class="sec mini nav" data-vista="panel" id="btnPanel" onclick="ver('panel')">Mi panel</button>
+<button class="sec mini nav" data-vista="control" onclick="ver('control')">Control</button>
+<button class="sec mini nav" data-vista="cuenta" id="btnCuenta" onclick="ver('cuenta')">Crear mi tienda gratis</button>
 </div></header>
 <main>
 <div class="aviso" id="avisoModo"></div>
@@ -226,7 +230,7 @@ input,select,textarea{min-width:0}
 </dialog>
 
 <footer>Aplicación gratuita hecha por Cristian Mindrut Mindrut para pequeños emprendedores.<br>
-Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v6 · 20/12/2026</span></footer>
+Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v7 · 20/12/2026</span></footer>
 <script src="config.js"></script>
 <script>
 "use strict";
@@ -259,7 +263,8 @@ const guardar=()=>localStorage.setItem(CLAVE,JSON.stringify(E));
 const tienda=id=>E.stores.find(s=>s.id===id);
 let tiendaActual="principal", pestana="productos";
 const miTienda=()=>E.stores.find(s=>s.email&&s.email===E.sessionEmail)||null;
-function ver(v){["escaparate","carrito","cuenta","panel","control"].forEach(x=>$("v-"+x).classList.toggle("oculto",x!==v));
+function marcarNav(v){document.querySelectorAll("header button.nav[data-vista]").forEach(b=>{const act=b.dataset.vista===v;b.classList.toggle("activo",act);if(act)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
+function ver(v){["escaparate","carrito","cuenta","panel","control"].forEach(x=>$("v-"+x).classList.toggle("oculto",x!==v));marcarNav(v);
  if(v==="carrito")pintarCarrito(); if(v==="panel")pintarPanel(); if(v==="control")pintarControl(); if(v==="cuenta")pintarSesion();
  window.scrollTo({top:0,behavior:"smooth"})}
 function avisoModo(){const c=window.TIENDA_CONFIG||{};
@@ -705,7 +710,7 @@ function copiarAltaBaja(){const texto=textoAltaBaja();if(!texto)return;
   ()=>{$("abAviso").textContent=texto});
  else $("abAviso").textContent=texto}
 /* Arranque */
-avisoModo();pintarEscaparate();pintarSesion();
+avisoModo();pintarEscaparate();pintarSesion();marcarNav("escaparate");
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
