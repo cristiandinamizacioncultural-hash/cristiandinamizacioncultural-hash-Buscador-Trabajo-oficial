@@ -1,0 +1,63 @@
+# Tienda universal para emprendedores — versión GitHub sin IA
+
+Página pública e instalable para regalar a pequeños emprendedores.
+Todo gratis para el usuario: **sin botones de IA** (plantillas inteligentes
+que rellenan textos con los datos que escriba cada uno), carrito con
+**campo de pago sin tarjeta** (transferencia, efectivo a la recogida o
+contra reembolso, Bizum de comercio opcional con su aviso, o pago acordado),
+panel propio para cada emprendedor (productos con foto, nombre y logotipo
+con iniciales y colores o imagen subida, «Sobre nosotros» y descripciones
+por plantilla, contactos, pagos, CRM sencillo, pedidos y ventas) y panel
+de control del dueño con **solo su 2 % sobre las ventas mensuales** de cada
+tienda, los pedidos sin marcar cobrados y el botón de activar/desactivar
+cada página.
+
+## Estado actual: modo local de demostración
+
+Tal como está publicada, la página funciona en **modo local**: cada tienda,
+producto, pedido y venta se guarda **solo en el teléfono o navegador donde
+se crea** (localStorage). Sirve para verla, probarla y enseñarla, pero
+**no es todavía multiusuario real**: un emprendedor que se registre en su
+teléfono no aparecerá en el panel de control de Cristian en otro teléfono.
+
+## Para activar el multiusuario real (Supabase Free)
+
+Hace falta que Cristian cree su cuenta gratuita y pegue sus claves.
+Nadie puede crear esa cuenta por él. Pasos, guiados uno a uno cuando él diga:
+
+1. Entrar en https://supabase.com y crear la cuenta gratuita (con su correo).
+2. Crear un proyecto nuevo (plan Free) y guardar la contraseña de la base de datos.
+3. En **SQL Editor**, pegar y ejecutar entero el archivo `supabase.sql`
+   (antes, cambiar `PON_AQUI_EL_CORREO_DE_CRISTIAN` por su correo).
+4. En **Storage**, crear un bucket público llamado `productos` para las fotos.
+5. En **Settings > API**, copiar la **Project URL** y la clave **anon public**
+   (nunca la `service_role`, que es secreta).
+6. Pegar esos dos valores y su correo en `config.js` y volver a publicar.
+7. Conectar la página a Supabase (registro con correo y contraseña de
+   Supabase Auth, tiendas/productos/pedidos en las tablas y panel del dueño
+   con la función `panel_dueno()`, que solo devuelve el 2 %).
+
+Avisos honestos del plan gratuito: el proyecto se pausa tras una semana sin
+actividad (se reactiva desde su panel; con tiendas activas a diario no
+debería pausarse) y las fotos ocupan el 1 GB gratuito de Storage.
+
+## Archivos
+
+- `index.html` — la aplicación completa (escaparate, carrito y pago,
+  registro, panel propio, panel de control).
+- `config.js` — huecos para la URL y la clave anon de Supabase.
+- `supabase.sql` — tablas y políticas de seguridad (cada tienda aislada;
+  el dueño solo ve el 2 % y los pedidos sin cobrar).
+- `manifest.json`, `sw.js`, `icon.svg` — instalación en el teléfono con
+  icono propio y funcionamiento sin conexión tras la primera visita.
+
+## Reglas de la plataforma
+
+- El pago va directo del cliente al emprendedor; la plataforma registra el
+  pedido con su código antes de mostrar cómo pagar (el IBAN nunca sale en
+  el escaparate) y calcula el 2 % cuando el emprendedor marca cobrado.
+- El Bizum personal no es para cobrar ventas de un negocio; el de comercio
+  lo contrata cada emprendedor con su banco y la comisión la pone su banco.
+- Sin ventas reales ni alta antes de la cita del SEPE del 7/01/2027: el 2 %
+  es un ingreso y hay que preguntar cómo afecta a la prestación/subsidio
+  y a un futuro IMV.

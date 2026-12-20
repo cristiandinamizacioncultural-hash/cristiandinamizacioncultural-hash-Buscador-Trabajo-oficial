@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tienda universal para emprendedores</title>
+<meta name="description" content="Crea tu tienda gratis: escaparate, carrito con pago sin tarjeta, panel propio y CRM. Sin IA, con plantillas inteligentes.">
+<meta name="theme-color" content="#1d6b4f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--verde:#1d6b4f;--verde2:#14503a;--dorado:#c9a227;--fondo:#f7f4ec;--carta:#fff;--texto:#222;--suave:#666;--borde:#e3ddcf;--rojo:#b3261e}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--texto)}
+header{background:linear-gradient(135deg,var(--verde),var(--verde2));color:#fff;padding:14px 16px;position:sticky;top:0;z-index:20}
+header .fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:1000px;margin:auto}
+header b{font-size:17px;margin-right:auto}
+button{background:var(--verde);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:15px;cursor:pointer}
+button.sec{background:#fff;color:var(--verde2);border:1px solid var(--borde)}
+button.mini{padding:6px 10px;font-size:13px;border-radius:8px}
+button.peligro{background:var(--rojo)}button:disabled{opacity:.5}
+main{max-width:1000px;margin:auto;padding:16px}
+.aviso{background:#fff8e1;border:1px solid var(--dorado);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+.carta{background:var(--carta);border:1px solid var(--borde);border-radius:14px;padding:16px;margin-bottom:14px}
+.rotulo{display:flex;gap:14px;align-items:center}
+.logo{width:76px;height:76px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;font-weight:700;flex:none;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:cover}
+h1{margin:0;line-height:1.15}.eslogan{color:var(--suave);font-style:italic;margin-top:4px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.prod img{width:100%;height:170px;object-fit:cover;border-radius:10px;background:#eee}
+.precio{font-size:20px;font-weight:700;color:var(--verde2)}
+.etiqueta{display:inline-block;background:#e8f3ee;color:var(--verde2);border-radius:20px;padding:2px 10px;font-size:12px}
+.agotado{color:var(--rojo);font-weight:700}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--borde);border-radius:10px;font-size:15px;margin:4px 0 10px;background:#fff}
+label{font-size:14px;font-weight:600}
+.fila2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.fila2{grid-template-columns:1fr}}
+.oculto{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid var(--borde);text-align:left;vertical-align:top}
+.pestanas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pestanas button{background:#e8f3ee;color:var(--verde2)}.pestanas button.act{background:var(--verde);color:#fff}
+footer{text-align:center;color:var(--suave);font-size:13px;padding:24px 16px}
+a{color:var(--verde2)} .der{text-align:right}.peq{font-size:13px;color:var(--suave)}
+dialog{border:0;border-radius:16px;max-width:560px;width:94vw;max-height:92vh;overflow:auto}
+</style>
+</head>
+<body>
+<header><div class="fila">
+<b>🛍️ Tienda para emprendedores</b>
+<button class="sec mini" onclick="ver('escaparate')">Escaparate</button>
+<button class="sec mini" onclick="ver('carrito')">Carrito (<span id="ncarrito">0</span>)</button>
+<button class="sec mini" id="btnPanel" onclick="ver('panel')">Mi panel</button>
+<button class="sec mini" onclick="ver('control')">Control</button>
+<button class="sec mini" id="btnCuenta" onclick="ver('cuenta')">Crear mi tienda gratis</button>
+</div></header>
+<main>
+<div class="aviso" id="avisoModo"></div>
+
+<section id="v-escaparate">
+  <div class="carta">
+    <label for="selTienda">Tienda</label>
+    <select id="selTienda" onchange="cambiarTienda(this.value)"></select>
+    <div class="rotulo" style="margin-top:8px">
+      <div class="logo" id="logoTienda"></div>
+      <div style="flex:1"><h1 id="nombreTienda"></h1><div class="eslogan" id="esloganTienda"></div>
+      <div class="peq" id="contactosTienda"></div></div>
+    </div>
+    <p id="sobreTienda" style="white-space:pre-line"></p>
+  </div>
+  <div class="carta">
+    <div class="fila2">
+      <div><label>Buscar producto</label><input id="busca" placeholder="miel, aceite…" oninput="pintarProductos()"></div>
+      <div><label>Categoría</label><select id="selCat" onchange="pintarProductos()"><option value="">Todas</option></select></div>
+    </div>
+  </div>
+  <div class="rejilla" id="productos"></div>
+</section>
+
+<section id="v-carrito" class="oculto">
+  <div class="carta"><h2>Tu carrito</h2><div id="listaCarrito"></div>
+  <p class="der"><b>Total: <span id="totalCarrito">0,00 €</span></b></p></div>
+  <div class="carta" id="cajaPago">
+    <h2>Campo de pago — sin tarjeta, sin pasarela</h2>
+    <p class="peq">El pago se hace directamente a la tienda. La plataforma solo registra el pedido con su código antes de mostrar cómo pagar.</p>
+    <div class="fila2">
+      <div><label>Tu nombre</label><input id="pedNombre" autocomplete="name"></div>
+      <div><label>Tu teléfono</label><input id="pedTelefono" autocomplete="tel"></div>
+    </div>
+    <label>Entrega</label>
+    <select id="pedEntrega"><option value="recogida">Recogida en tienda</option><option value="envio">Envío a acordar</option><option value="acordar">A acordar con la tienda</option></select>
+    <label>Cómo quieres pagar</label><div id="opcionesPago"></div>
+    <button onclick="confirmarPedido()">Confirmar pedido y ver cómo pagar</button>
+    <div id="instruccionesPago" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<section id="v-cuenta" class="oculto">
+  <div class="carta"><h2>Crear mi tienda gratis</h2>
+    <p class="peq">Al registrarte aceptas que el dueño de la plataforma vea solo el 2&nbsp;% de tus ventas mensuales registradas y cuántos pedidos llevas sin marcar cobrados, y que puede desactivar tu página si no se cumple. Tú marcas cobrado lo que cobras.</p>
+    <div class="fila2">
+      <div><label>Tu nombre</label><input id="regNombre"></div>
+      <div><label>Nombre de tu tienda</label><input id="regTienda"></div>
+      <div><label>Correo</label><input id="regCorreo" type="email" autocomplete="email"></div>
+      <div><label>Contraseña</label><input id="regClave" type="password" autocomplete="new-password"></div>
+    </div>
+    <button onclick="registrar()">Crear mi tienda gratis</button>
+  </div>
+  <div class="carta"><h2>Ya tengo tienda: entrar</h2>
+    <div class="fila2">
+      <div><label>Correo</label><input id="logCorreo" type="email" autocomplete="email"></div>
+      <div><label>Contraseña</label><input id="logClave" type="password" autocomplete="current-password"></div>
+    </div>
+    <button onclick="entrar()">Entrar a mi panel</button>
+    <button class="sec" onclick="salir()">Cerrar sesión</button>
+    <p class="peq" id="sesionInfo"></p>
+  </div>
+</section>
+
+<section id="v-panel" class="oculto">
+  <div class="carta"><h2>Mi panel</h2><p class="peq" id="panelQuien"></p>
+  <div class="pestanas" id="pestanasPanel"></div><div id="panelCuerpo"></div></div>
+</section>
+
+<section id="v-control" class="oculto">
+  <div class="carta"><h2>Panel de control del dueño</h2>
+  <div id="controlCuerpo"></div></div>
+</section>
+</main>
+<footer>Aplicación gratuita hecha por Cristian Mindrut Mindrut para pequeños emprendedores.<br>
+Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v1 · 20/12/2026</span></footer>
+<script src="config.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const eur=n=>(+n||0).toFixed(2).replace(".",",")+" €";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return "h"+h};
+const CLAVE="tiendaEmprendedoresV1";
+function tiendaBase(o){return Object.assign({id:uid(),ownerName:"",email:"",pass:"",name:"Mi tienda",tagline:"",sector:"",about:"",phone:"",whatsapp:"",telegram:"",contactEmail:"",
+logoColor:"#1d6b4f",logoImage:"",nameAlign:"center",nameFont:"moderna",nameSize:"grande",nameColor:"#14503a",active:true,isPrincipal:false,
+products:[],orders:[],sales:[],customers:[],companies:[],
+payments:{transferencia:false,iban:"",titular:"",efectivo:true,bizum:false,bizumNumero:"",acordado:true,instrucciones:""}},o||{})}
+function estadoInicial(){const p=tiendaBase({id:"principal",ownerName:"Cristian Mindrut Mindrut",name:"De tierra Granaina",tagline:"\" De aquí, pa' ti \"",
+sector:"Venta de productos del terreno Granaino",isPrincipal:true,
+about:"Somos De tierra Granaina, un negocio familiar dedicado a la venta de productos del terreno. Creemos en lo cercano, en conocer de dónde viene lo que ofrecemos y en tratar a cada cliente como nos gustaría que nos trataran a nosotros: con confianza, cercanía y un trato sencillo y honesto.\n\nSeleccionamos productos de proximidad con cariño, pensando en quienes valoran el sabor de lo nuestro y el trabajo de la gente de aquí.",
+companies:[
+ {id:uid(),name:"Apipadul",place:"Valle de Lecrín",type:"familiar",provides:"Miel de azahar",productType:"miel",phone:"",whatsapp:"",telegram:"",email:"",web:""},
+ {id:uid(),name:"Apivera",place:"Dúrcal (Valle de Lecrín)",type:"familiar",provides:"Miel y productos apícolas",productType:"miel",phone:"",whatsapp:"",telegram:"",email:"",web:""},
+ {id:uid(),name:"Miel El Purche",place:"Valle de Lecrín",type:"familiar",provides:"Miel de flores, romero y azahar",productType:"miel",phone:"",whatsapp:"",telegram:"",email:"",web:""},
+ {id:uid(),name:"Aceites Navarro García",place:"Nigüelas (Valle de Lecrín)",type:"familiar",provides:"Aceite de oliva",productType:"aceite",phone:"",whatsapp:"",telegram:"",email:"",web:""}],
+products:[
+ {id:"miel1",name:"Tarro miel ecológica 1kg",price:9,category:"Miel",available:true,image:"",
+  description:"Tarro de miel ecológica de 1 kg para endulzar infusiones, yogures y tostadas.\nTradición: la apicultura es una actividad tradicional vinculada al cuidado de las abejas.\nBeneficios: formato grande y práctico para la despensa, endulza de forma natural."},
+ {id:"aceite1",name:"Aceite cosecha temprana 1/2 litro y 1 litro",price:16,category:"Aceites",available:true,image:"",
+  description:"Aceite de oliva de cosecha temprana, de una empresa familiar del Valle de Lecrín, para aliñar en crudo ensaladas, verduras y tostadas.\nTradición: el olivar y la elaboración del aceite forman parte de la alimentación tradicional.\nBeneficios: elige el tamaño que mejor encaje en tu cocina.\nProductor: Aceites Navarro García, Nigüelas (Granada)."}]});
+return{stores:[p],sessionEmail:"",ownerCode:"",cart:{storeId:"principal",items:{}}}}
+let E;try{E=JSON.parse(localStorage.getItem(CLAVE))||estadoInicial()}catch(e){E=estadoInicial()}
+const guardar=()=>localStorage.setItem(CLAVE,JSON.stringify(E));
+const tienda=id=>E.stores.find(s=>s.id===id);
+let tiendaActual="principal", pestana="productos";
+const miTienda=()=>E.stores.find(s=>s.email&&s.email===E.sessionEmail)||null;
+function ver(v){["escaparate","carrito","cuenta","panel","control"].forEach(x=>$("v-"+x).classList.toggle("oculto",x!==v));
+ if(v==="carrito")pintarCarrito(); if(v==="panel")pintarPanel(); if(v==="control")pintarControl(); if(v==="cuenta")pintarSesion();
+ window.scrollTo({top:0,behavior:"smooth"})}
+function avisoModo(){const c=window.TIENDA_CONFIG||{};
+ $("avisoModo").innerHTML=(c.supabaseUrl&&c.supabaseAnonKey)
+ ?"<b>Supabase configurado.</b> Revisa el README para activar la sincronización multiusuario."
+ :"<b>Modo local de demostración:</b> todo funciona y se guarda <b>solo en este teléfono/navegador</b> (localStorage). Para que cada emprendedor entre desde su teléfono y Cristian vea su 2&nbsp;% de todos, hay que conectar la base de datos gratuita Supabase (pasos en el README). Sin eso, los datos no viajan entre teléfonos."}
+function iniciales(n){return n.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"T"}
+function pintarEscaparate(){
+ const activas=E.stores.filter(s=>s.active);
+ if(!activas.find(s=>s.id===tiendaActual))tiendaActual=(activas[0]||E.stores[0]).id;
+ $("selTienda").innerHTML=activas.map(s=>`<option value="${s.id}" ${s.id===tiendaActual?"selected":""}>${esc(s.name)}</option>`).join("");
+ const s=tienda(tiendaActual);
+ $("logoTienda").style.background=s.logoColor;
+ $("logoTienda").innerHTML=s.logoImage?`<img src="${esc(s.logoImage)}" alt="Logotipo">`:esc(iniciales(s.name));
+ const nom=$("nombreTienda");nom.textContent=s.name;
+ nom.style.textAlign=s.nameAlign;nom.style.color=s.nameColor;
+ nom.style.fontFamily={moderna:"system-ui",clasica:"Georgia,serif",redonda:"'Comic Sans MS',system-ui",manuscrita:"'Segoe Script',cursive",fuerte:"Arial Black,system-ui"}[s.nameFont]||"system-ui";
+ nom.style.fontSize={pequeno:"22px",mediano:"28px",grande:"34px",muygrande:"42px",enorme:"50px"}[s.nameSize]||"34px";
+ $("esloganTienda").textContent=s.tagline;$("esloganTienda").style.textAlign=s.nameAlign;
+ $("sobreTienda").textContent=s.about;
+ const c=[];if(s.phone)c.push(`<a href="tel:${esc(s.phone)}">📞 ${esc(s.phone)}</a>`);
+ if(s.whatsapp)c.push(`<a target="_blank" href="https://wa.me/${esc(s.whatsapp.replace(/\D/g,""))}">WhatsApp</a>`);
+ if(s.telegram)c.push(`<a target="_blank" href="https://t.me/${esc(s.telegram.replace("@",""))}">Telegram</a>`);
+ if(s.contactEmail)c.push(`<a href="mailto:${esc(s.contactEmail)}">${esc(s.contactEmail)}</a>`);
+ $("contactosTienda").innerHTML=c.join(" · ");
+ const cats=[...new Set(s.products.map(p=>p.category).filter(Boolean))];
+ const sel=$("selCat"),prev=sel.value;
+ sel.innerHTML='<option value="">Todas</option>'+cats.map(x=>`<option ${x===prev?"selected":""}>${esc(x)}</option>`).join("");
+ pintarProductos();pintarNCarrito()}
+function cambiarTienda(id){tiendaActual=id;if(E.cart.storeId!==id){E.cart={storeId:id,items:{}};guardar()}pintarEscaparate()}
+function pintarProductos(){const s=tienda(tiendaActual),q=$("busca").value.toLowerCase(),cat=$("selCat").value;
+ const lista=s.products.filter(p=>(!cat||p.category===cat)&&p.name.toLowerCase().includes(q));
+ $("productos").innerHTML=lista.length?lista.map(p=>`<div class="carta prod">
+  ${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:`<div style="height:170px;border-radius:10px;background:#e8f3ee;display:flex;align-items:center;justify-content:center;font-size:56px">🧺</div>`}
+  <h3 style="margin:10px 0 4px">${esc(p.name)}</h3>
+  ${p.category?`<span class="etiqueta">${esc(p.category)}</span>`:""}
+  <p class="precio">${eur(p.price)}</p>
+  ${p.available?"":'<p class="agotado">Agotado</p>'}
+  <button class="mini sec" onclick="document.getElementById('desc-${p.id}').classList.toggle('oculto')">Descripción</button>
+  <p id="desc-${p.id}" class="oculto" style="white-space:pre-line">${esc(p.description)}</p>
+  <p><button ${p.available?"":"disabled"} onclick="anadirCarrito('${p.id}')">Añadir al carrito</button></p></div>`).join("")
+ :'<div class="carta">Pronto habrá productos.</div>'}
+function pintarNCarrito(){$("ncarrito").textContent=Object.values(E.cart.items).reduce((a,b)=>a+b,0)}
+function anadirCarrito(pid){if(E.cart.storeId!==tiendaActual)E.cart={storeId:tiendaActual,items:{}};
+ E.cart.items[pid]=(E.cart.items[pid]||0)+1;guardar();pintarNCarrito();ver("carrito")}
+function lineasCarrito(){const s=tienda(E.cart.storeId);if(!s)return[];
+ return Object.entries(E.cart.items).map(([pid,q])=>{const p=s.products.find(x=>x.id===pid);return p?{p,q,sub:p.price*q}:null}).filter(Boolean)}
+function pintarCarrito(){const s=tienda(E.cart.storeId),ls=lineasCarrito();
+ $("listaCarrito").innerHTML=ls.length?`<p class="peq">Tienda: <b>${esc(s.name)}</b></p><table>`+
+  ls.map(({p,q,sub})=>`<tr><td>${esc(p.name)}</td><td>${eur(p.price)}</td>
+  <td><button class="mini sec" onclick="cambiarCant('${p.id}',-1)">−</button> ${q} <button class="mini sec" onclick="cambiarCant('${p.id}',1)">+</button></td>
+  <td class="der">${eur(sub)}</td></tr>`).join("")+"</table>"
+  :"<p>El carrito está vacío. Añade un producto desde el escaparate.</p>";
+ $("totalCarrito").textContent=eur(ls.reduce((a,l)=>a+l.sub,0));
+ const pay=s?s.payments:{};const ops=[];
+ if(pay.transferencia)ops.push(["transferencia","🏦 Transferencia bancaria (sin comisión de plataforma)"]);
+ if(pay.efectivo)ops.push(["efectivo","💶 Efectivo a la recogida o contra reembolso"]);
+ if(pay.bizum)ops.push(["bizum","📱 Bizum de comercio (la comisión, si la hay, la pone el banco de la tienda)"]);
+ if(pay.acordado)ops.push(["acordado","🤝 Pago acordado con la tienda (WhatsApp/Telegram/correo)"]);
+ $("opcionesPago").innerHTML=ops.length?ops.map(([v,t],i)=>`<label style="display:block;font-weight:400;padding:8px;border:1px solid var(--borde);border-radius:10px;margin-bottom:6px">
+  <input type="radio" name="pago" value="${v}" ${i===0?"checked":""} style="width:auto"> ${t}</label>`).join("")
+  :"<p>Esta tienda aún no ha activado formas de pago.</p>";
+ pintarNCarrito()}
+function cambiarCant(pid,d){E.cart.items[pid]=(E.cart.items[pid]||0)+d;if(E.cart.items[pid]<=0)delete E.cart.items[pid];guardar();pintarCarrito()}
+function confirmarPedido(){const s=tienda(E.cart.storeId),ls=lineasCarrito();
+ if(!ls.length)return alert("El carrito está vacío.");
+ const nombre=$("pedNombre").value.trim(),tel=$("pedTelefono").value.trim();
+ if(!nombre||!tel)return alert("Pon tu nombre y tu teléfono para el pedido.");
+ const metodo=(document.querySelector('input[name=pago]:checked')||{}).value;
+ if(!metodo)return alert("Elige cómo quieres pagar.");
+ const codigo="PED-"+Math.random().toString(36).slice(2,8).toUpperCase();
+ const pedido={id:uid(),code:codigo,createdAt:new Date().toISOString(),customerName:nombre,customerPhone:tel,
+  delivery:$("pedEntrega").value,paymentMethod:metodo,status:"pendiente",claimedPaid:false,
+  items:ls.map(({p,q})=>({name:p.name,price:p.price,qty:q})),total:ls.reduce((a,l)=>a+l.sub,0)};
+ s.orders.unshift(pedido);E.cart={storeId:s.id,items:{}};guardar();pintarCarrito();
+ let html=`<div class="aviso"><b>Pedido registrado: ${codigo}</b> · Total ${eur(pedido.total)}<br>`;
+ if(metodo==="transferencia")html+=`Haz la transferencia a <b>${esc(s.payments.titular||s.name)}</b><br>IBAN: <b>${esc(s.payments.iban)}</b>
+  <button class="mini sec" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(s.payments.iban)}')">Copiar IBAN</button><br>
+  Concepto: <b>${codigo}</b> <button class="mini sec" onclick="navigator.clipboard&&navigator.clipboard.writeText('${codigo}')">Copiar concepto</button>`;
+ else if(metodo==="bizum")html+=`Paga por Bizum de comercio al número <b>${esc(s.payments.bizumNumero)}</b> poniendo como concepto <b>${codigo}</b>.`;
+ else if(metodo==="efectivo")html+=`Pagarás en efectivo a la recogida o contra reembolso. Guarda tu código <b>${codigo}</b>.`;
+ else html+=`Acuerda el pago con la tienda citando tu código <b>${codigo}</b>.`;
+ if(s.payments.instrucciones)html+=`<br>${esc(s.payments.instrucciones)}`;
+ html+=`<br><br><button class="mini" onclick="avisarPagado('${s.id}','${pedido.id}')">Ya he pagado</button></div>`;
+ $("instruccionesPago").innerHTML=html}
+function avisarPagado(sid,oid){const o=tienda(sid).orders.find(x=>x.id===oid);if(o){o.claimedPaid=true;guardar();alert("Aviso guardado. La tienda lo comprobará y lo marcará cobrado.")}}
+/* Cuenta */
+function registrar(){const nombre=$("regNombre").value.trim(),tiendaN=$("regTienda").value.trim(),
+ correo=$("regCorreo").value.trim().toLowerCase(),clave=$("regClave").value;
+ if(!nombre||!tiendaN||!correo||clave.length<6)return alert("Rellena todo; la contraseña necesita al menos 6 caracteres.");
+ if(E.stores.some(s=>s.email===correo))return alert("Ya existe una tienda con ese correo. Entra con tu contraseña.");
+ const s=tiendaBase({ownerName:nombre,email:correo,pass:hash(clave),name:tiendaN,
+  about:`Somos ${tiendaN}. Pronto contaremos aquí quiénes somos.`});
+ E.stores.push(s);E.sessionEmail=correo;guardar();pintarEscaparate();ver("panel");
+ alert("Tu tienda está creada. Ya apareces en el panel de control del dueño.")}
+function entrar(){const correo=$("logCorreo").value.trim().toLowerCase(),clave=$("logClave").value;
+ const s=E.stores.find(x=>x.email===correo&&x.pass===hash(clave));
+ if(!s)return alert("Correo o contraseña no coinciden.");
+ E.sessionEmail=correo;guardar();ver("panel")}
+function salir(){E.sessionEmail="";guardar();pintarSesion();ver("escaparate")}
+function pintarSesion(){const s=miTienda();
+ $("sesionInfo").textContent=s?`Sesión iniciada: ${s.name} (${s.email})`:"Sin sesión iniciada.";
+ $("btnCuenta").textContent=s?"Mi cuenta":"Crear mi tienda gratis"}
+/* Plantillas inteligentes sin IA */
+function plantillaSobre(tono,nombre,sector,detalle){
+ const d=detalle?` ${detalle}`:"";
+ if(tono==="poetico")return `En ${nombre} trabajamos con cariño,\ncon las manos y el corazón,\n${sector?`en ${sector} ponemos empeño`:"en lo nuestro ponemos empeño"}\ny en cada cliente, ilusión.\n\nDe cerca tratamos a la gente,\ncon confianza y con verdad,\ny lo que hacemos, lo hacemos\ncon gusto y con humildad.${d}`;
+ if(tono==="profesional")return `${nombre} es un negocio dedicado a ${sector||"su actividad"}. Trabajamos con seriedad, cercanía y compromiso con cada cliente.${d} Escríbenos y te atenderemos encantados.`;
+ if(tono==="artesanal")return `Somos ${nombre}, un negocio familiar de ${sector||"productos de aquí"}. Hacemos las cosas como se han hecho siempre: despacio, bien y con cariño.${d} Cada compra apoya el trabajo de la gente de nuestra tierra.`;
+ if(tono==="divertido")return `¡Hola! Somos ${nombre} 😄 Nos dedicamos a ${sector||"hacer cosas ricas y útiles"} y nos encanta tratarte como de la familia.${d} Pásate, mira, pregunta… ¡y si te gusta, te lo llevas!`;
+ return `Somos ${nombre}, un negocio cercano dedicado a ${sector||"nuestros productos"}. Creemos en conocer de dónde viene lo que ofrecemos y en tratar a cada cliente como nos gustaría que nos trataran a nosotros: con confianza y un trato sencillo y honesto.${d} Si te apetece conocer nuestros productos o hacer un pedido, escríbenos; estaremos encantados de atenderte.`}
+function plantillaDescripcion(nombre,tradicion,beneficios,productor){
+ let t=`${nombre}, elegido con cariño para tu día a día.`;
+ if(tradicion)t+=`\nTradición: ${tradicion}`;
+ if(beneficios)t+=`\nBeneficios: ${beneficios}`;
+ if(productor)t+=`\nProductor: ${productor}`;
+ return t}
+/* Panel propio */
+const PESTANAS=[["productos","Productos"],["tienda","Nombre y logotipo"],["sobre","Sobre nosotros"],["contactos","Contactos"],["pagos","Pagos en el carrito"],["pedidos","Pedidos y ventas"],["crm","CRM clientes"],["empresas","Empresas granadinas"]];
+function pintarPanel(){const s=miTienda();
+ if(!s){$("panelQuien").textContent="Primero crea tu tienda gratis o entra con tu correo.";
+  $("pestanasPanel").innerHTML="";$("panelCuerpo").innerHTML='<button onclick="ver(\'cuenta\')">Crear mi tienda gratis</button>';return}
+ $("panelQuien").innerHTML=`Tienda: <b>${esc(s.name)}</b> · ${s.active?"activa":"desactivada por el dueño"} · El dueño de la plataforma ve solo tu 2&nbsp;% mensual y tus pedidos sin marcar cobrados.`;
+ $("pestanasPanel").innerHTML=PESTANAS.map(([k,t])=>`<button class="${pestana===k?"act":""}" onclick="pestana='${k}';pintarPanel()">${t}</button>`).join("");
+ ({productos:panelProductos,tienda:panelTienda,sobre:panelSobre,contactos:panelContactos,pagos:panelPagos,pedidos:panelPedidos,crm:panelCRM,empresas:panelEmpresas}[pestana])(s)}
+function panelProductos(s){
+ $("panelCuerpo").innerHTML=`<h3>Añadir producto</h3>
+ <div class="fila2"><div><label>Nombre</label><input id="pNombre" placeholder="Miel de romero 500 g"></div>
+ <div><label>Precio (€)</label><input id="pPrecio" type="number" step="0.01" min="0"></div>
+ <div><label>Categoría</label><input id="pCat" placeholder="Miel, Aceites…"></div>
+ <div><label>Foto: dirección web (URL)</label><input id="pFotoUrl" placeholder="https://…"></div></div>
+ <label>O sube la foto desde tu teléfono</label><input id="pFotoFile" type="file" accept="image/*">
+ <p class="peq">Para mejorar la foto gratis: abre la app Gemini (Nano Banana), sube tu foto y pega este texto:
+ «Mejora esta foto de producto: fondo limpio de catálogo, luz natural, que el producto y su etiqueta se vean igual que en la foto original, sin inventar texto».</p>
+ <h4>Descripción con plantilla inteligente (sin IA)</h4>
+ <div class="fila2"><div><label>Tradición, origen o elaboración</label><input id="pTrad"></div>
+ <div><label>Beneficios</label><input id="pBen"></div>
+ <div><label>Productor</label><input id="pProd"></div>
+ <div><label>&nbsp;</label><button class="sec" onclick="generarDesc()">Rellenar descripción con plantilla</button></div></div>
+ <label>Descripción (editable)</label><textarea id="pDesc" rows="4"></textarea>
+ <button onclick="guardarProducto()">Guardar producto</button>
+ <h3>Tus productos</h3>`+(s.products.length?`<table><tr><th>Producto</th><th>Precio</th><th>Estado</th><th></th></tr>`+
+  s.products.map(p=>`<tr><td>${esc(p.name)}<br><span class="peq">${esc(p.category)}</span></td><td>${eur(p.price)}</td>
+  <td>${p.available?"Disponible":"Agotado"}</td>
+  <td><button class="mini sec" onclick="alternarDisp('${p.id}')">${p.available?"Marcar agotado":"Marcar disponible"}</button>
+  <button class="mini peligro" onclick="borrarProducto('${p.id}')">Borrar</button></td></tr>`).join("")+"</table>":"<p>Aún no tienes productos.</p>")}
+function generarDesc(){$("pDesc").value=plantillaDescripcion($("pNombre").value.trim()||"Este producto",$("pTrad").value.trim(),$("pBen").value.trim(),$("pProd").value.trim())}
+function guardarProducto(){const s=miTienda(),nombre=$("pNombre").value.trim(),precio=parseFloat($("pPrecio").value);
+ if(!nombre||isNaN(precio))return alert("Pon nombre y precio.");
+ const file=$("pFotoFile").files[0];
+ const fin=img=>{s.products.push({id:uid(),name:nombre,price:precio,category:$("pCat").value.trim(),
+   description:$("pDesc").value.trim(),available:true,image:img||$("pFotoUrl").value.trim()});
+  guardar();pintarEscaparate();pintarPanel();alert("Producto guardado.")};
+ if(file){const r=new FileReader();r.onload=()=>fin(r.result);r.readAsDataURL(file)}else fin("")}
+function alternarDisp(pid){const p=miTienda().products.find(x=>x.id===pid);p.available=!p.available;guardar();pintarEscaparate();pintarPanel()}
+function borrarProducto(pid){if(!confirm("¿Borrar este producto?"))return;const s=miTienda();
+ s.products=s.products.filter(x=>x.id!==pid);guardar();pintarEscaparate();pintarPanel()}
+function panelTienda(s){
+ $("panelCuerpo").innerHTML=`<div class="fila2">
+ <div><label>Nombre de la tienda</label><input id="tNombre" value="${esc(s.name)}"></div>
+ <div><label>Eslogan</label><input id="tEslogan" value="${esc(s.tagline)}"></div>
+ <div><label>Sector</label><input id="tSector" value="${esc(s.sector)}"></div>
+ <div><label>Color del logotipo (iniciales)</label><input id="tLogoColor" type="color" value="${esc(s.logoColor)}"></div>
+ <div><label>Alineación del nombre</label><select id="tAlign">${[["left","Alineado a la izquierda"],["center","Centrado (recomendada)"],["right","Alineado a la derecha"],["justify","Justificado"]].map(([v,t])=>`<option value="${v}" ${s.nameAlign===v?"selected":""}>${t}</option>`).join("")}</select></div>
+ <div><label>Tipo de letra</label><select id="tFont">${[["moderna","Moderna"],["clasica","Clásica"],["redonda","Redonda"],["manuscrita","Manuscrita"],["fuerte","Fuerte"]].map(([v,t])=>`<option value="${v}" ${s.nameFont===v?"selected":""}>${t}</option>`).join("")}</select></div>
+ <div><label>Tamaño</label><select id="tSize">${[["pequeno","Pequeño"],["mediano","Mediano"],["grande","Grande"],["muygrande","Muy grande"],["enorme","Enorme"]].map(([v,t])=>`<option value="${v}" ${s.nameSize===v?"selected":""}>${t}</option>`).join("")}</select></div>
+ <div><label>Color de la letra</label><input id="tNameColor" type="color" value="${esc(s.nameColor)}"></div></div>
+ <label>O sube tu logotipo como imagen</label><input id="tLogoFile" type="file" accept="image/*">
+ <p class="peq">Sin imagen, el logotipo se hace con tus iniciales y el color elegido. Todo gratis, sin IA.</p>
+ <button onclick="guardarTienda()">Guardar nombre y aspecto</button>
+ ${s.logoImage?'<button class="sec" onclick="quitarLogo()">Quitar imagen y usar iniciales</button>':""}`}
+function guardarTienda(){const s=miTienda();s.name=$("tNombre").value.trim()||s.name;s.tagline=$("tEslogan").value;
+ s.sector=$("tSector").value;s.logoColor=$("tLogoColor").value;s.nameAlign=$("tAlign").value;s.nameFont=$("tFont").value;
+ s.nameSize=$("tSize").value;s.nameColor=$("tNameColor").value;
+ const file=$("tLogoFile").files[0];
+ const fin=()=>{guardar();pintarEscaparate();pintarPanel();alert("Guardado.")};
+ if(file){const r=new FileReader();r.onload=()=>{s.logoImage=r.result;fin()};r.readAsDataURL(file)}else fin()}
+function quitarLogo(){miTienda().logoImage="";guardar();pintarEscaparate();pintarPanel()}
+function panelSobre(s){
+ $("panelCuerpo").innerHTML=`<label>Tono de la plantilla</label>
+ <select id="sTono"><option value="cercano">Cercano</option><option value="profesional">Profesional</option>
+ <option value="artesanal">Artesanal</option><option value="divertido">Divertido</option><option value="poetico">Poético con rima</option></select>
+ <label>Un detalle tuyo (opcional)</label><input id="sDetalle" placeholder="Ej.: Estamos en el Valle de Lecrín desde 2016.">
+ <button class="sec" onclick="generarSobre()">Rellenar «Sobre nosotros» con plantilla</button>
+ <label>Texto (editable antes de guardar)</label><textarea id="sTexto" rows="7">${esc(s.about)}</textarea>
+ <button onclick="guardarSobre()">Guardar «Sobre nosotros»</button>`}
+function generarSobre(){const s=miTienda();$("sTexto").value=plantillaSobre($("sTono").value,s.name,s.sector,$("sDetalle").value.trim())}
+function guardarSobre(){miTienda().about=$("sTexto").value;guardar();pintarEscaparate();alert("Guardado.")}
+function panelContactos(s){
+ $("panelCuerpo").innerHTML=`<div class="fila2">
+ <div><label>Teléfono</label><input id="cTel" value="${esc(s.phone)}"></div>
+ <div><label>WhatsApp (con prefijo, ej. 34685416716)</label><input id="cWa" value="${esc(s.whatsapp)}"></div>
+ <div><label>Telegram (usuario)</label><input id="cTg" value="${esc(s.telegram)}"></div>
+ <div><label>Correo</label><input id="cMail" value="${esc(s.contactEmail)}"></div></div>
+ <button onclick="guardarContactos()">Guardar contactos</button>`}
+function guardarContactos(){const s=miTienda();s.phone=$("cTel").value.trim();s.whatsapp=$("cWa").value.trim();
+ s.telegram=$("cTg").value.trim();s.contactEmail=$("cMail").value.trim();guardar();pintarEscaparate();alert("Guardado.")}
+function panelPagos(s){const p=s.payments;
+ $("panelCuerpo").innerHTML=`<p class="peq">Activa solo lo que quieras. Sin tarjeta y sin pasarela: el cliente te paga directamente a ti.</p>
+ <label style="display:block;font-weight:400"><input type="checkbox" id="payTrans" ${p.transferencia?"checked":""} style="width:auto"> Transferencia bancaria</label>
+ <div class="fila2"><div><label>IBAN (solo se muestra tras confirmar el pedido)</label><input id="payIban" value="${esc(p.iban)}" placeholder="ES00 0000 0000 0000 0000 0000"></div>
+ <div><label>Titular</label><input id="payTitular" value="${esc(p.titular)}"></div></div>
+ <label style="display:block;font-weight:400"><input type="checkbox" id="payEf" ${p.efectivo?"checked":""} style="width:auto"> Efectivo a la recogida o contra reembolso</label>
+ <label style="display:block;font-weight:400"><input type="checkbox" id="payBiz" ${p.bizum?"checked":""} style="width:auto"> Bizum de comercio (solo si lo tienes contratado con tu banco; la comisión la pone tu banco. El Bizum personal no es para cobrar ventas de un negocio)</label>
+ <label>Número Bizum de comercio</label><input id="payBizNum" value="${esc(p.bizumNumero)}">
+ <label style="display:block;font-weight:400"><input type="checkbox" id="payAc" ${p.acordado?"checked":""} style="width:auto"> Pago acordado por WhatsApp/Telegram/correo</label>
+ <label>Instrucciones extra (opcional)</label><input id="payIns" value="${esc(p.instrucciones)}" placeholder="Ej.: recogida de lunes a sábado por la mañana">
+ <button onclick="guardarPagos()">Guardar formas de pago</button>`}
+function guardarPagos(){const s=miTienda();
+ s.payments={transferencia:$("payTrans").checked,iban:$("payIban").value.trim(),titular:$("payTitular").value.trim(),
+ efectivo:$("payEf").checked,bizum:$("payBiz").checked,bizumNumero:$("payBizNum").value.trim(),
+ acordado:$("payAc").checked,instrucciones:$("payIns").value.trim()};
+ if(s.payments.transferencia&&!s.payments.iban)return alert("Para transferencia pon tu IBAN.");
+ if(s.payments.bizum&&!s.payments.bizumNumero)return alert("Para Bizum de comercio pon el número.");
+ guardar();alert("Formas de pago guardadas.")}
+function ventasMes(s,mes){return s.sales.filter(v=>v.date.startsWith(mes)).reduce((a,v)=>a+v.amount,0)}
+function panelPedidos(s){const mes=new Date().toISOString().slice(0,7),vm=ventasMes(s,mes);
+ $("panelCuerpo").innerHTML=`<p>Ventas registradas este mes: <b>${eur(vm)}</b> · 2&nbsp;% para el dueño de la plataforma: <b>${eur(vm*0.02)}</b></p>
+ <h3>Pedidos</h3>`+(s.orders.length?`<table><tr><th>Código</th><th>Cliente</th><th>Total</th><th>Pago</th><th>Estado</th><th></th></tr>`+
+  s.orders.map(o=>`<tr><td>${esc(o.code)}<br><span class="peq">${esc(o.createdAt.slice(0,10))}</span></td>
+  <td>${esc(o.customerName)}<br><span class="peq">${esc(o.customerPhone)} · ${esc(o.delivery)}</span></td>
+  <td>${eur(o.total)}</td><td>${esc(o.paymentMethod)}${o.claimedPaid?"<br><b>dice que ya pagó</b>":""}</td>
+  <td>${esc(o.status)}</td><td>
+  ${o.status==="pendiente"?`<button class="mini" onclick="marcarCobrado('${o.id}')">Marcar cobrado</button>
+  <button class="mini peligro" onclick="cancelarPedido('${o.id}')">Cancelar</button>`:""}</td></tr>`).join("")+"</table>":"<p>Aún no hay pedidos.</p>")+
+ `<h3>Apuntar una venta a mano</h3><div class="fila2">
+ <div><label>Concepto</label><input id="vConcepto"></div>
+ <div><label>Importe (€)</label><input id="vImporte" type="number" step="0.01" min="0"></div></div>
+ <button class="sec" onclick="apuntarVenta()">Apuntar venta</button>`}
+function marcarCobrado(oid){const s=miTienda(),o=s.orders.find(x=>x.id===oid);if(!o||o.status!=="pendiente")return;
+ o.status="cobrado";s.sales.unshift({id:uid(),date:new Date().toISOString().slice(0,10),amount:o.total,concept:"Pedido "+o.code,orderId:o.id});
+ guardar();pintarPanel()}
+function cancelarPedido(oid){const o=miTienda().orders.find(x=>x.id===oid);if(o){o.status="cancelado";guardar();pintarPanel()}}
+function apuntarVenta(){const s=miTienda(),imp=parseFloat($("vImporte").value);
+ if(isNaN(imp)||imp<=0)return alert("Pon el importe.");
+ s.sales.unshift({id:uid(),date:new Date().toISOString().slice(0,10),amount:imp,concept:$("vConcepto").value.trim()||"Venta"});
+ guardar();pintarPanel()}
+function panelCRM(s){
+ $("panelCuerpo").innerHTML=`<p class="peq">Tu CRM privado: solo lo ves tú. Los mensajes se preparan aquí y los envías tú tocando WhatsApp o correo; la página no envía nada sola. Escribe solo a quien te dio permiso.</p>
+ <h3>Añadir cliente</h3><div class="fila2">
+ <div><label>Nombre</label><input id="crmNombre"></div>
+ <div><label>WhatsApp/teléfono</label><input id="crmTel"></div>
+ <div><label>Correo</label><input id="crmMail"></div>
+ <div><label>Cumpleaños (día-mes, ej. 14-03)</label><input id="crmCumple" placeholder="DD-MM"></div></div>
+ <label style="display:block;font-weight:400"><input type="checkbox" id="crmPermiso" style="width:auto"> Me dio permiso para enviarle ofertas y felicitaciones</label>
+ <button onclick="guardarCliente()">Guardar cliente</button>
+ <h3>Clientes y mensajes que tocan</h3>`+(s.customers.length?s.customers.map(c=>{
+  const hoy=new Date(),dm=String(hoy.getDate()).padStart(2,"0")+"-"+String(hoy.getMonth()+1).padStart(2,"0");
+  const toca=c.permiso&&c.cumple===dm;
+  const texto=encodeURIComponent(`¡Feliz cumpleaños, ${c.nombre}! 🎂 De parte de ${s.name}, un abrazo y gracias por confiar en nosotros.`);
+  return `<div class="carta" style="margin:8px 0"><b>${esc(c.nombre)}</b> <span class="peq">${esc(c.tel)} ${esc(c.mail)} ${c.permiso?"· con permiso":"· sin permiso"}</span>
+  ${toca?`<p>🎂 Hoy es su cumpleaños. <a target="_blank" href="https://wa.me/${esc(c.tel.replace(/\D/g,""))}?text=${texto}">Enviar felicitación por WhatsApp</a></p>`:""}
+  <button class="mini peligro" onclick="borrarCliente('${c.id}')">Borrar</button></div>`}).join(""):"<p>Aún no tienes clientes en el CRM.</p>")}
+function guardarCliente(){const s=miTienda(),n=$("crmNombre").value.trim();if(!n)return alert("Pon el nombre.");
+ s.customers.push({id:uid(),nombre:n,tel:$("crmTel").value.trim(),mail:$("crmMail").value.trim(),
+ cumple:$("crmCumple").value.trim(),permiso:$("crmPermiso").checked});guardar();pintarPanel()}
+function borrarCliente(id){const s=miTienda();s.customers=s.customers.filter(c=>c.id!==id);guardar();pintarPanel()}
+function panelEmpresas(s){
+ const lista=t=>s.companies.filter(c=>c.type===t);
+ const fila=c=>`<tr><td><b>${esc(c.name)}</b><br><span class="peq">${esc(c.place)} · ${esc(c.provides)} · para: ${esc(c.productType)}</span></td>
+ <td>${c.phone?`<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:""} ${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:""}</td>
+ <td><button class="mini peligro" onclick="borrarEmpresa('${c.id}')">Quitar</button></td></tr>`;
+ $("panelCuerpo").innerHTML=`<p class="peq">Empresas granadinas guardadas por ti (la lista crece con las que añadas; no es un registro oficial completo). Valle de Lecrín incluido.</p>
+ <h3>Empresas grandes</h3>${lista("grande").length?`<table>${lista("grande").map(fila).join("")}</table>`:"<p>Ninguna guardada aún.</p>"}
+ <h3>Empresas familiares</h3>${lista("familiar").length?`<table>${lista("familiar").map(fila).join("")}</table>`:"<p>Ninguna guardada aún.</p>"}
+ <h3>Añadir empresa</h3><div class="fila2">
+ <div><label>Nombre</label><input id="eNombre"></div>
+ <div><label>Localidad / comarca</label><input id="eLugar"></div>
+ <div><label>Qué proporciona</label><input id="eQue"></div>
+ <div><label>Tipo de producto (miel, aceite…)</label><input id="eProd"></div>
+ <div><label>Tamaño</label><select id="eTipo"><option value="familiar">Familiar</option><option value="grande">Grande</option></select></div>
+ <div><label>Teléfono</label><input id="eTel"></div>
+ <div><label>WhatsApp</label><input id="eWa"></div>
+ <div><label>Telegram</label><input id="eTg"></div>
+ <div><label>Correo</label><input id="eMail"></div>
+ <div><label>Web</label><input id="eWeb"></div></div>
+ <button onclick="guardarEmpresa()">Añadir y recordar empresa</button>`}
+function guardarEmpresa(){const s=miTienda(),n=$("eNombre").value.trim();if(!n)return alert("Pon el nombre de la empresa.");
+ s.companies.push({id:uid(),name:n,place:$("eLugar").value.trim(),provides:$("eQue").value.trim(),
+ productType:$("eProd").value.trim().toLowerCase(),type:$("eTipo").value,phone:$("eTel").value.trim(),
+ whatsapp:$("eWa").value.trim(),telegram:$("eTg").value.trim(),email:$("eMail").value.trim(),web:$("eWeb").value.trim()});
+ guardar();pintarPanel()}
+function borrarEmpresa(id){const s=miTienda();s.companies=s.companies.filter(c=>c.id!==id);guardar();pintarPanel()}
+/* Panel de control del dueño: solo 2% + pedidos sin cobrar + activar/desactivar */
+let controlAbierto=false;
+function pintarControl(){
+ if(!controlAbierto){
+  $("controlCuerpo").innerHTML=E.ownerCode
+   ?`<label>Clave del dueño</label><input id="claveDueno" type="password">
+     <button onclick="abrirControl()">Entrar al panel de control</button>`
+   :`<p>Primera vez: crea tu clave de dueño para este teléfono.</p>
+     <label>Nueva clave del dueño</label><input id="claveDueno" type="password">
+     <button onclick="crearClaveDueno()">Guardar clave y entrar</button>`;
+  return}
+ const mes=new Date().toISOString().slice(0,7);
+ const empr=E.stores.filter(s=>!s.isPrincipal);
+ const total2=empr.reduce((a,s)=>a+ventasMes(s,mes)*0.02,0);
+ $("controlCuerpo").innerHTML=`<p>Emprendedores: <b>${empr.length}</b> · Páginas activas: <b>${empr.filter(s=>s.active).length}</b><br>
+ Tu 2&nbsp;% de este mes: <b>${eur(total2)}</b></p>
+ <p class="peq">Aquí solo ves tu 2&nbsp;% mensual de cada tienda y cuántos pedidos lleva sin marcar cobrados. No ves sus ventas, productos ni clientes.</p>`+
+ (empr.length?`<table><tr><th>Emprendedor</th><th>Tu 2% este mes</th><th>Pedidos sin cobrar</th><th>Página</th></tr>`+
+  empr.map(s=>{const sinCobrar=s.orders.filter(o=>o.status==="pendiente").length;
+   const meses=[...new Set(s.sales.map(v=>v.date.slice(0,7)))].sort().reverse();
+   const hist=meses.map(m=>`${m}: ${eur(ventasMes(s,m)*0.02)}`).join("<br>");
+   return `<tr><td><b>${esc(s.name)}</b><br><span class="peq">${esc(s.ownerName)} · ${esc(s.email)}</span>
+   ${hist?`<br><span class="peq">${hist}</span>`:""}</td>
+   <td><b>${eur(ventasMes(s,mes)*0.02)}</b></td><td>${sinCobrar}</td>
+   <td>${s.active?"Activa":"Desactivada"}<br><button class="mini ${s.active?"peligro":""}" onclick="alternarTienda('${s.id}')">${s.active?"Desactivar":"Activar"}</button></td></tr>`}).join("")+"</table>"
+  :"<p>Aún no hay emprendedores. Comparte el enlace de esta página con pequeños emprendedores: al crear su tienda gratis aparecerán aquí.</p>")+
+ `<p><button class="sec mini" onclick="controlAbierto=false;pintarControl()">Cerrar panel de control</button></p>`}
+function crearClaveDueno(){const c=$("claveDueno").value;if(c.length<6)return alert("Clave de al menos 6 caracteres.");
+ E.ownerCode=hash(c);guardar();controlAbierto=true;pintarControl()}
+function abrirControl(){if(hash($("claveDueno").value)===E.ownerCode){controlAbierto=true;pintarControl()}
+ else alert("Clave no coincide.")}
+function alternarTienda(id){const s=tienda(id);s.active=!s.active;guardar();pintarEscaparate();pintarControl()}
+/* Arranque */
+avisoModo();pintarEscaparate();pintarSesion();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
