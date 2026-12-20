@@ -48,6 +48,9 @@ a{color:var(--verde2)} .der{text-align:right}.peq{font-size:13px;color:var(--sua
 dialog{border:0;border-radius:16px;max-width:560px;width:94vw;max-height:92vh;overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .alta-baja{text-align:center;border:2px solid var(--dorado)}
+.oferta-semana{background:#fff3d6;border:2px solid var(--dorado);border-radius:14px;padding:14px;text-align:center;font-size:18px}
+.clientes-contentos blockquote{margin:10px 0;padding:10px 14px;border-left:4px solid var(--verde);background:#f2f8f4;border-radius:8px;font-style:italic}
+.compartir{display:grid;gap:8px;margin-top:12px}.compartir button{width:100%}
 .alta-baja button{font-size:18px;padding:14px 22px}
 .envio{display:grid;gap:8px;margin-top:12px}
 .envio button{width:100%}
@@ -145,7 +148,16 @@ input,select,textarea{min-width:0}
       <div class="peq" id="contactosTienda"></div></div>
     </div>
     <p id="sobreTienda" style="white-space:pre-line"></p>
+    <p class="peq" id="horarioTienda"></p>
+    <div id="ofertaSemana"></div>
+    <div class="compartir">
+      <button class="whatsapp" onclick="compartirTienda('whatsapp')">📲 Compartir esta tienda por WhatsApp</button>
+      <button class="telegram" onclick="compartirTienda('telegram')">Compartir por Telegram</button>
+      <button class="sec" onclick="copiarEnlaceTienda()">Copiar enlace de la tienda</button>
+    </div>
+    <p class="peq" id="compartirAviso"></p>
   </div>
+  <div class="carta clientes-contentos oculto" id="cajaClientes"><h2>⭐ Clientes contentos</h2><div id="clientesContentos"></div></div>
   <div class="carta">
     <div class="fila2">
       <div><label>Buscar producto</label><input id="busca" placeholder="miel, aceite…" oninput="pintarProductos()"></div>
@@ -233,7 +245,7 @@ input,select,textarea{min-width:0}
 </dialog>
 
 <footer>Aplicación gratuita hecha por Cristian Mindrut Mindrut para pequeños emprendedores.<br>
-Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v10 · 20/12/2026</span></footer>
+Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v11 · 20/12/2026</span></footer>
 <script src="config.js"></script>
 <script>
 "use strict";
@@ -245,7 +257,7 @@ const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;ret
 const CLAVE="tiendaEmprendedoresV1";
 function tiendaBase(o){return Object.assign({id:uid(),ownerName:"",email:"",pass:"",name:"Mi tienda",tagline:"",sector:"",about:"",phone:"",whatsapp:"",telegram:"",contactEmail:"",
 logoColor:"#1d6b4f",logoImage:"",logoSize:"mediano",nameAlign:"center",nameFont:"moderna",nameSize:"grande",nameColor:"#14503a",active:true,isPrincipal:false,
-products:[],orders:[],sales:[],customers:[],companies:[],
+products:[],orders:[],sales:[],customers:[],companies:[],ofertaSemana:"",clientesContentos:"",horario:"",pueblo:"",
 payments:{transferencia:false,iban:"",titular:"",efectivo:true,bizum:false,bizumNumero:"",acordado:true,instrucciones:""}},o||{})}
 function estadoInicial(){const p=tiendaBase({id:"principal",ownerName:"Cristian Mindrut Mindrut",name:"De tierra Granaina",tagline:"\" De aquí, pa' ti \"",
 sector:"Venta de productos del terreno Granaino",isPrincipal:true,
@@ -297,11 +309,31 @@ function pintarEscaparate(){
  if(s.telegram)c.push(`<a target="_blank" href="https://t.me/${esc(s.telegram.replace("@",""))}">Telegram</a>`);
  if(s.contactEmail)c.push(`<a href="mailto:${esc(s.contactEmail)}">${esc(s.contactEmail)}</a>`);
  $("contactosTienda").innerHTML=c.join(" · ");
+ $("horarioTienda").textContent=[s.pueblo?"📍 "+s.pueblo:"",s.horario?"🕐 "+s.horario:""].filter(Boolean).join(" · ");
+ $("ofertaSemana").innerHTML=s.ofertaSemana?`<div class="oferta-semana">🎉 <b>Oferta de la semana</b><br>${esc(s.ofertaSemana)}</div>`:"";
+ const frases=String(s.clientesContentos||"").split("\n").map(x=>x.trim()).filter(Boolean);
+ $("cajaClientes").classList.toggle("oculto",!frases.length);
+ $("clientesContentos").innerHTML=frases.map(f=>`<blockquote>«${esc(f)}»</blockquote>`).join("");
  const cats=[...new Set(s.products.map(p=>p.category).filter(Boolean))];
  const sel=$("selCat"),prev=sel.value;
  sel.innerHTML='<option value="">Todas</option>'+cats.map(x=>`<option ${x===prev?"selected":""}>${esc(x)}</option>`).join("");
  pintarProductos();pintarNCarrito()}
 function cambiarTienda(id){tiendaActual=id;if(E.cart.storeId!==id){E.cart={storeId:id,items:{}};guardar()}pintarEscaparate()}
+function enlaceTienda(){return location.href.split("#")[0]}
+function textoCompartir(){const s=tienda(tiendaActual);
+ return `Hola, esta es la tienda «${s.name}»${s.pueblo?" de "+s.pueblo:""}. Mira sus productos y pide desde aquí: ${enlaceTienda()}`}
+function compartirTienda(canal){const texto=textoCompartir();
+ if(canal==="whatsapp")window.open("https://wa.me/?text="+encodeURIComponent(texto),"_blank");
+ else window.open("https://t.me/share/url?url="+encodeURIComponent(enlaceTienda())+"&text="+encodeURIComponent(texto),"_blank")}
+function copiarEnlaceTienda(){const texto=textoCompartir(),aviso=$("compartirAviso");
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(texto).then(()=>aviso.textContent="✅ Texto con el enlace copiado. Pégalo donde quieras compartirlo.");
+ else aviso.textContent=texto}
+function avisarAgotado(pid){const s=tienda(tiendaActual),p=s.products.find(x=>x.id===pid);
+ const texto=`Hola, soy cliente de «${s.name}». Avísame cuando haya otra vez: ${p?p.name:""}. Gracias.`;
+ if(s.whatsapp)window.open("https://wa.me/"+s.whatsapp.replace(/\D/g,"")+"?text="+encodeURIComponent(texto),"_blank");
+ else if(s.telegram)window.open("https://t.me/"+s.telegram.replace("@","")+"?text="+encodeURIComponent(texto),"_blank");
+ else if(s.contactEmail)location.href="mailto:"+s.contactEmail+"?subject="+encodeURIComponent("Avísame cuando haya")+"&body="+encodeURIComponent(texto);
+ else alert("Esta tienda aún no ha puesto WhatsApp, Telegram ni correo en sus contactos.")}
 function pintarProductos(){const s=tienda(tiendaActual),q=$("busca").value.toLowerCase(),cat=$("selCat").value;
  const lista=s.products.filter(p=>(!cat||p.category===cat)&&p.name.toLowerCase().includes(q));
  $("productos").innerHTML=lista.length?lista.map(p=>`<div class="carta prod">
@@ -309,7 +341,7 @@ function pintarProductos(){const s=tienda(tiendaActual),q=$("busca").value.toLow
   <h3 style="margin:10px 0 4px">${esc(p.name)}</h3>
   ${p.category?`<span class="etiqueta">${esc(p.category)}</span>`:""}
   <p class="precio">${eur(p.price)}</p>
-  ${p.available?"":'<p class="agotado">Agotado</p>'}
+  ${p.available?"":'<p class="agotado">Agotado</p><p><button class="sec mini" onclick="avisarAgotado(\''+p.id+'\')">🔔 Avísame cuando haya</button></p>'}
   <button class="mini sec" onclick="document.getElementById('desc-${p.id}').classList.toggle('oculto')">Descripción</button>
   <p id="desc-${p.id}" class="oculto" style="white-space:pre-line">${esc(p.description)}</p>
   <p><button ${p.available?"":"disabled"} onclick="anadirCarrito('${p.id}')">Añadir al carrito</button></p></div>`).join("")
@@ -390,13 +422,13 @@ function plantillaDescripcion(nombre,tradicion,beneficios,productor){
  if(productor)t+=`\nProductor: ${productor}`;
  return t}
 /* Panel propio */
-const PESTANAS=[["productos","Productos"],["tienda","Nombre y logotipo"],["sobre","Sobre nosotros"],["contactos","Contactos"],["pagos","Pagos en el carrito"],["pedidos","Pedidos y ventas"],["crm","CRM clientes"],["empresas","Empresas granadinas"]];
+const PESTANAS=[["productos","Productos"],["tienda","Nombre y logotipo"],["sobre","Sobre nosotros"],["contactos","Contactos"],["pagos","Pagos en el carrito"],["pedidos","Pedidos y ventas"],["crm","CRM clientes"],["empresas","Empresas granadinas"],["marketing","Marketing sencillo"]];
 function pintarPanel(){const s=miTienda();
  if(!s){$("panelQuien").textContent="Primero crea tu tienda gratis o entra con tu correo.";
   $("pestanasPanel").innerHTML="";$("panelCuerpo").innerHTML='<button onclick="ver(\'cuenta\')">Crear mi tienda gratis</button>';return}
  $("panelQuien").innerHTML=`Tienda: <b>${esc(s.name)}</b> · ${s.active?"activa":"desactivada por el dueño"} · Tu tienda es gratuita, sin porcentajes. El dueño solo ve tus beneficios registrados a título informativo y tus pedidos sin marcar cobrados; no te cobra nada.`;
  $("pestanasPanel").innerHTML=PESTANAS.map(([k,t])=>`<button class="${pestana===k?"act":""}" onclick="pestana='${k}';pintarPanel()">${t}</button>`).join("");
- ({productos:panelProductos,tienda:s2=>{panelTienda(s2);actualizarVistaLogo()},sobre:panelSobre,contactos:panelContactos,pagos:panelPagos,pedidos:panelPedidos,crm:panelCRM,empresas:panelEmpresas}[pestana])(s)}
+ ({productos:panelProductos,tienda:s2=>{panelTienda(s2);actualizarVistaLogo()},sobre:panelSobre,contactos:panelContactos,pagos:panelPagos,pedidos:panelPedidos,crm:panelCRM,empresas:panelEmpresas,marketing:panelMarketing}[pestana])(s)}
 /* Selector de foto: galería (solo imágenes) o Descargas/archivos (selector de
    archivos de Android; después se comprueba que sea una imagen) */
 let fotoProductoElegida=null,logoElegido=null,logoVistaUrl="";
@@ -546,6 +578,25 @@ function copiarTextoLogoNano(){if(!$("nbTexto").value.trim())generarTextoLogoNan
    if(aviso)aviso.textContent="El texto está seleccionado: mantén pulsado sobre él y toca «Copiar»."});
  else{$("nbTexto").select();
   if(aviso)aviso.textContent="El texto está seleccionado: mantén pulsado sobre él y toca «Copiar»."}}
+function panelMarketing(s){
+ $ ("panelCuerpo").innerHTML=`<p class="peq">Marketing sencillo y gratis: comparte tu tienda, pon tu oferta y enseña a tus clientes contentos.</p>
+ <div class="compartir">
+  <button class="whatsapp" onclick="compartirTienda('whatsapp')">📲 Compartir mi tienda por WhatsApp</button>
+  <button class="telegram" onclick="compartirTienda('telegram')">Compartir por Telegram</button>
+  <button class="sec" onclick="copiarEnlaceTienda()">Copiar enlace de mi tienda</button>
+ </div><p class="peq" id="compartirAviso"></p>
+ <label>🎉 Oferta de la semana (se ve arriba en tu escaparate)</label>
+ <input id="mOferta" value="${esc(s.ofertaSemana||"")}" placeholder="Ej.: Esta semana tarro de miel 1 kg a 8 €">
+ <div class="fila2">
+ <div><label>📍 Tu pueblo o barrio</label><input id="mPueblo" value="${esc(s.pueblo||"")}" placeholder="Ej.: Dúrcal, Valle de Lecrín"></div>
+ <div><label>🕐 Horario</label><input id="mHorario" value="${esc(s.horario||"")}" placeholder="Ej.: Lunes a sábado, 9 a 14 h"></div></div>
+ <label>⭐ Clientes contentos (una frase por línea, con nombre si te dan permiso)</label>
+ <textarea id="mClientes" rows="4" placeholder="La miel es la mejor que he probado. Juan, de Dúrcal">${esc(s.clientesContentos||"")}</textarea>
+ <button onclick="guardarMarketing()">Guardar marketing</button>
+ <p class="peq">Consejo: manda tu tienda por WhatsApp a tus contactos y grupos una vez por semana con tu oferta nueva, sin cansar.</p>`}
+function guardarMarketing(){const s=miTienda();s.ofertaSemana=$("mOferta").value.trim();
+ s.pueblo=$("mPueblo").value.trim();s.horario=$("mHorario").value.trim();
+ s.clientesContentos=$("mClientes").value.trim();guardar();pintarEscaparate();alert("Guardado. Ya se ve en tu escaparate.")}
 function panelSobre(s){
  $("panelCuerpo").innerHTML=`<label>Tono de la plantilla</label>
  <select id="sTono"><option value="cercano">Cercano</option><option value="profesional">Profesional</option>

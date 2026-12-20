@@ -137,3 +137,8 @@ Cristian decidió no cobrar ningún 2 % («esto trae mucho lío»). La tienda es
 ## Beneficios solo a título informativo (v10, 20/12/2026)
 
 En el panel de Control, Cristian ve los beneficios registrados de cada emprendedor (este mes y en total) solo a título informativo, para ver cómo les va. Sin porcentajes y sin cobrar nada por ello; la recompensa sigue siendo voluntaria en productos.
+
+
+## Pack de marketing sencillo (v11, 20/12/2026)
+
+Botón «Compartir esta tienda» por WhatsApp/Telegram y copiar enlace, «Oferta de la semana» visible en el escaparate, «Clientes contentos» (una frase por línea), pueblo y horario junto al nombre, y «Avísame cuando haya» en productos agotados. Todo se rellena en Mi panel → Marketing sencillo.
