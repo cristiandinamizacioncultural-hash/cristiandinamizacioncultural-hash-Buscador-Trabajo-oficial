@@ -8,7 +8,7 @@ contra reembolso, Bizum de comercio opcional con su aviso, o pago acordado),
 panel propio para cada emprendedor (productos con foto, nombre y logotipo
 con iniciales y colores o imagen subida, «Sobre nosotros» y descripciones
 por plantilla, contactos, pagos, CRM sencillo, pedidos y ventas) y panel
-de control del dueño con **solo su 2 % sobre las ventas mensuales** de cada
+de control del dueño **sin porcentajes**: la tienda es gratuita y la recompensa, si el emprendedor quiere, es voluntaria en productos (miel, aceite, queso, almendras…), de cada
 tienda, los pedidos sin marcar cobrados y el botón de activar/desactivar
 cada página.
 
@@ -44,7 +44,7 @@ Nadie puede crear esa cuenta por él. Pasos, guiados uno a uno cuando él diga:
 6. Pegar esos dos valores y su correo en `config.js` y volver a publicar.
 7. Conectar la página a Supabase (registro con correo y contraseña de
    Supabase Auth, tiendas/productos/pedidos en las tablas y panel del dueño
-   con la función `panel_dueno()`, que solo devuelve el 2 %).
+   con la función `panel_dueno()`, que solo devuelve tiendas y pedidos sin cobrar).
 
 Avisos honestos del plan gratuito: el proyecto se pausa tras una semana sin
 actividad (se reactiva desde su panel; con tiendas activas a diario no
@@ -58,7 +58,7 @@ debería pausarse) y las fotos ocupan el 1 GB gratuito de Storage.
   Telegram @cristianmindrut y correo) y huecos para la URL y la clave anon
   de Supabase.
 - `supabase.sql` — tablas y políticas de seguridad (cada tienda aislada;
-  el dueño solo ve el 2 % y los pedidos sin cobrar).
+  el dueño solo ve las tiendas y los pedidos sin cobrar).
 - `manifest.json`, `sw.js`, `icon.svg` — instalación en el teléfono con
   icono propio y funcionamiento sin conexión tras la primera visita.
 
@@ -66,10 +66,10 @@ debería pausarse) y las fotos ocupan el 1 GB gratuito de Storage.
 
 - El pago va directo del cliente al emprendedor; la plataforma registra el
   pedido con su código antes de mostrar cómo pagar (el IBAN nunca sale en
-  el escaparate) y calcula el 2 % cuando el emprendedor marca cobrado.
+  el escaparate). Sin porcentajes desde v9.
 - El Bizum personal no es para cobrar ventas de un negocio; el de comercio
   lo contrata cada emprendedor con su banco y la comisión la pone su banco.
-- Sin ventas reales ni alta antes de la cita del SEPE del 7/01/2027: el 2 %
+- Sin ventas reales ni alta antes de la cita del SEPE del 7/01/2027. Desde v9 (20/12/2026) no hay 2 %: recompensa voluntaria en productos
   es un ingreso y hay que preguntar cómo afecta a la prestación/subsidio
   y a un futuro IMV.
 
@@ -78,7 +78,7 @@ debería pausarse) y las fotos ocupan el 1 GB gratuito de Storage.
 Tras la captura de Cristian en la que la tabla del panel de control se salía
 del recuadro por la derecha en su teléfono, el panel de control ya no usa
 tabla: cada emprendedor es una tarjeta apilada dentro de la tarjeta principal
-(nombre, correo, tu 2 % este mes, pedidos sin cobrar, estado y botón
+(nombre, correo, pedidos sin cobrar, estado y botón
 activar/desactivar bien visible), con un resumen en tres cajitas. En pantallas
 estrechas (360–400 px) el resto de tablas (carrito, productos, pedidos,
 empresas) también se apilan como tarjetas, sin scroll horizontal.
@@ -127,3 +127,8 @@ logotipo de iniciales como a la imagen subida. «Exagerado» es visiblemente
 el más grande y en pantallas estrechas se adapta al ancho disponible sin
 salirse del recuadro (el rótulo se reparte y el logotipo nunca supera el
 ancho de su tarjeta). Sin IA.
+
+
+## Sin 2 %: recompensa voluntaria en productos (v9, 20/12/2026)
+
+Cristian decidió no cobrar ningún 2 % («esto trae mucho lío»). La tienda es gratuita, sin porcentajes. Si un emprendedor quiere agradecerlo, puede recompensar a Cristian con productos de su tierra —miel, aceite, queso, almendras…—, de forma voluntaria y sin obligación. El panel de Control ya no calcula ningún porcentaje.

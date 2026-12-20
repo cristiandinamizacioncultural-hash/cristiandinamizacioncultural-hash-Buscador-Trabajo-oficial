@@ -133,6 +133,7 @@ input,select,textarea{min-width:0}
   <div class="carta alta-baja">
     <h2 style="margin:0 0 6px">¿Eres un pequeño emprendedor?</h2>
     <p class="peq" style="margin:0 0 12px">Pide tu tienda gratis o pide parar la tuya. Tu mensaje llega a Cristian, que la pone en marcha o la para desde su panel de control.</p>
+    <p class="peq" style="margin:0 0 12px">🍯 Esta tienda es gratuita, sin porcentajes. Si te ayuda a vender y quieres agradecerlo, puedes recompensar a Cristian con productos de tu tierra —miel, aceite, queso, almendras…— cuando tú quieras. Sin obligación.</p>
     <button onclick="abrirAltaBaja()">Darme de alta o de baja</button>
   </div>
   <div class="carta">
@@ -174,7 +175,7 @@ input,select,textarea{min-width:0}
 
 <section id="v-cuenta" class="oculto">
   <div class="carta"><h2>Crear mi tienda gratis</h2>
-    <p class="peq">Al registrarte aceptas que el dueño de la plataforma vea solo el 2&nbsp;% de tus ventas mensuales registradas y cuántos pedidos llevas sin marcar cobrados, y que puede desactivar tu página si no se cumple. Tú marcas cobrado lo que cobras.</p>
+    <p class="peq">Tu tienda es gratuita, sin porcentajes ni comisiones de plataforma. El dueño solo ve cuántos pedidos llevas sin marcar cobrados y puede activar o desactivar tu página. Si la tienda te ayuda y quieres agradecerlo, puedes recompensar a Cristian con productos de tu tierra —miel, aceite, queso, almendras…—, de forma voluntaria y sin obligación.</p>
     <div class="fila2">
       <div><label>Tu nombre</label><input id="regNombre"></div>
       <div><label>Nombre de tu tienda</label><input id="regTienda"></div>
@@ -232,7 +233,7 @@ input,select,textarea{min-width:0}
 </dialog>
 
 <footer>Aplicación gratuita hecha por Cristian Mindrut Mindrut para pequeños emprendedores.<br>
-Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v8 · 20/12/2026</span></footer>
+Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v9 · 20/12/2026</span></footer>
 <script src="config.js"></script>
 <script>
 "use strict";
@@ -272,7 +273,7 @@ function ver(v){["escaparate","carrito","cuenta","panel","control"].forEach(x=>$
 function avisoModo(){const c=window.TIENDA_CONFIG||{};
  $("avisoModo").innerHTML=(c.supabaseUrl&&c.supabaseAnonKey)
  ?"<b>Supabase configurado.</b> Revisa el README para activar la sincronización multiusuario."
- :"<b>Modo local de demostración:</b> todo funciona y se guarda <b>solo en este teléfono/navegador</b> (localStorage). Para que cada emprendedor entre desde su teléfono y Cristian vea su 2&nbsp;% de todos, hay que conectar la base de datos gratuita Supabase (pasos en el README). Sin eso, los datos no viajan entre teléfonos."}
+ :"<b>Modo local de demostración:</b> todo funciona y se guarda <b>solo en este teléfono/navegador</b> (localStorage). Para que cada emprendedor entre desde su teléfono y Cristian vea todas las tiendas en su panel, hay que conectar la base de datos gratuita Supabase (pasos en el README). Sin eso, los datos no viajan entre teléfonos."}
 function iniciales(n){return n.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"T"}
 /* Tamaños del logotipo: de Pequeño a Exagerado (el más grande, adaptable al ancho) */
 const TAMANOS_LOGO={pequeno:[52,20],mediano:[76,30],grande:[104,40],muygrande:[140,54],exagerado:[190,72]};
@@ -393,7 +394,7 @@ const PESTANAS=[["productos","Productos"],["tienda","Nombre y logotipo"],["sobre
 function pintarPanel(){const s=miTienda();
  if(!s){$("panelQuien").textContent="Primero crea tu tienda gratis o entra con tu correo.";
   $("pestanasPanel").innerHTML="";$("panelCuerpo").innerHTML='<button onclick="ver(\'cuenta\')">Crear mi tienda gratis</button>';return}
- $("panelQuien").innerHTML=`Tienda: <b>${esc(s.name)}</b> · ${s.active?"activa":"desactivada por el dueño"} · El dueño de la plataforma ve solo tu 2&nbsp;% mensual y tus pedidos sin marcar cobrados.`;
+ $("panelQuien").innerHTML=`Tienda: <b>${esc(s.name)}</b> · ${s.active?"activa":"desactivada por el dueño"} · Tu tienda es gratuita, sin porcentajes. El dueño solo ve tus pedidos sin marcar cobrados.`;
  $("pestanasPanel").innerHTML=PESTANAS.map(([k,t])=>`<button class="${pestana===k?"act":""}" onclick="pestana='${k}';pintarPanel()">${t}</button>`).join("");
  ({productos:panelProductos,tienda:s2=>{panelTienda(s2);actualizarVistaLogo()},sobre:panelSobre,contactos:panelContactos,pagos:panelPagos,pedidos:panelPedidos,crm:panelCRM,empresas:panelEmpresas}[pestana])(s)}
 /* Selector de foto: galería (solo imágenes) o Descargas/archivos (selector de
@@ -584,7 +585,7 @@ function guardarPagos(){const s=miTienda();
  guardar();alert("Formas de pago guardadas.")}
 function ventasMes(s,mes){return s.sales.filter(v=>v.date.startsWith(mes)).reduce((a,v)=>a+v.amount,0)}
 function panelPedidos(s){const mes=new Date().toISOString().slice(0,7),vm=ventasMes(s,mes);
- $("panelCuerpo").innerHTML=`<p>Ventas registradas este mes: <b>${eur(vm)}</b> · 2&nbsp;% para el dueño de la plataforma: <b>${eur(vm*0.02)}</b></p>
+ $("panelCuerpo").innerHTML=`<p>Ventas registradas este mes: <b>${eur(vm)}</b> · Sin porcentajes para la plataforma 🍯 Si quieres agradecerlo, puedes recompensar a Cristian con productos de tu tierra, de forma voluntaria.</p>
  <h3>Pedidos</h3>`+(s.orders.length?`<table><tr><th>Código</th><th>Cliente</th><th>Total</th><th>Pago</th><th>Estado</th><th></th></tr>`+
   s.orders.map(o=>`<tr><td>${esc(o.code)}<br><span class="peq">${esc(o.createdAt.slice(0,10))}</span></td>
   <td>${esc(o.customerName)}<br><span class="peq">${esc(o.customerPhone)} · ${esc(o.delivery)}</span></td>
@@ -650,7 +651,7 @@ function guardarEmpresa(){const s=miTienda(),n=$("eNombre").value.trim();if(!n)r
  whatsapp:$("eWa").value.trim(),telegram:$("eTg").value.trim(),email:$("eMail").value.trim(),web:$("eWeb").value.trim()});
  guardar();pintarPanel()}
 function borrarEmpresa(id){const s=miTienda();s.companies=s.companies.filter(c=>c.id!==id);guardar();pintarPanel()}
-/* Panel de control del dueño: solo 2% + pedidos sin cobrar + activar/desactivar */
+/* Panel de control del dueño: tiendas + pedidos sin cobrar + activar/desactivar (sin porcentajes; recompensa voluntaria en productos) */
 let controlAbierto=false;
 function pintarControl(){
  if(!controlAbierto){
@@ -663,22 +664,17 @@ function pintarControl(){
   return}
  const mes=new Date().toISOString().slice(0,7);
  const empr=E.stores.filter(s=>!s.isPrincipal);
- const total2=empr.reduce((a,s)=>a+ventasMes(s,mes)*0.02,0);
  $("controlCuerpo").innerHTML=`<div class="resumen-control">
   <div><b>${empr.length}</b><span>Emprendedores</span></div>
   <div><b>${empr.filter(s=>s.active).length}</b><span>Páginas activas</span></div>
-  <div><b>${eur(total2)}</b><span>Tu 2&nbsp;% de este mes</span></div></div>
- <p class="peq">Aquí solo ves tu 2&nbsp;% mensual de cada tienda y cuántos pedidos lleva sin marcar cobrados. No ves sus ventas, productos ni clientes.</p>`+
+  <div><b>🍯</b><span>Sin porcentajes: recompensa voluntaria en productos</span></div></div>
+ <p class="peq">Aquí ves cada tienda y cuántos pedidos lleva sin marcar cobrados. No ves sus ventas, productos ni clientes. No hay ningún porcentaje: si un emprendedor quiere agradecértelo, puede recompensarte con productos de su tierra —miel, aceite, queso, almendras…—, de forma voluntaria.</p>`+
  (empr.length?`<div class="lista-emprendedores">`+
   empr.map(s=>{const sinCobrar=s.orders.filter(o=>o.status==="pendiente").length;
-   const meses=[...new Set(s.sales.map(v=>v.date.slice(0,7)))].sort().reverse();
-   const hist=meses.map(m=>`${m}: ${eur(ventasMes(s,m)*0.02)}`).join("<br>");
    return `<article class="emprendedor"><h3>${esc(s.name)}</h3>
    <div class="contacto">${esc(s.ownerName)}<br>${esc(s.email)}</div>
    <div class="datos-emprendedor">
-    <div><span>Tu 2&nbsp;% este mes</span><b>${eur(ventasMes(s,mes)*0.02)}</b></div>
     <div><span>Pedidos sin cobrar</span><b>${sinCobrar}</b></div></div>
-   ${hist?`<div class="historial"><b>Historial de tu 2&nbsp;%</b><br>${hist}</div>`:""}
    <div class="estado-pagina"><span class="estado ${s.active?"activa":"desactivada"}">Página ${s.active?"activa":"desactivada"}</span>
    <button class="${s.active?"peligro":""}" onclick="alternarTienda('${s.id}')">${s.active?"Desactivar":"Activar"}</button></div></article>`}).join("")+"</div>"
   :"<p>Aún no hay emprendedores. Comparte el enlace de esta página con pequeños emprendedores: al crear su tienda gratis aparecerán aquí.</p>")+
