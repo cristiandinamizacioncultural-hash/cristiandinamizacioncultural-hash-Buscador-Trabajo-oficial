@@ -93,3 +93,16 @@ que el archivo elegido sea una imagen JPG, PNG, WebP o GIF y avisa si no
 lo es). El selector exacto que se abre lo decide el teléfono/navegador:
 en Chrome de Android, el botón de galería suele abrir las fotos y el de
 Descargas/archivos el explorador de archivos. Sin cámara forzada.
+
+## Crear logotipo con Nano Banana gratuito (v6, 20/12/2026)
+
+En **Mi panel → Nombre y logotipo**, junto a las iniciales con colores y a
+subir una imagen, hay la opción **«O crear logotipo con Nano Banana
+(gratis)»**: campos cortos (símbolo o idea, estilo y colores), botón que
+prepara el texto listo para pegar en Nano Banana gratuito (app Gemini),
+botón **«Copiar el texto»** e instrucciones paso a paso (abrir Gemini,
+pegar el texto, guardar la imagen generada, volver a la página y subirla
+con «Elegir de la galería» o «Elegir de Descargas / archivos»). Aviso de
+revisar que el nombre de la tienda se lea bien en el logotipo generado.
+Sin IA dentro de la página ni claves de pago: solo el texto listo para la
+herramienta gratuita externa, como la mejora de foto de producto.

@@ -52,6 +52,15 @@ button.sin-configurar{background:#eee;color:var(--suave);border:1px dashed var(-
 .selector-foto button{width:100%;padding:12px 10px;font-weight:600}
 .foto-elegida{margin:4px 0 10px;overflow-wrap:anywhere}
 @media(max-width:560px){.selector-foto{grid-template-columns:1fr}}
+/* Crear logotipo con Nano Banana gratuito: texto listo para pegar fuera */
+.nano-logo{border:1px dashed var(--dorado);background:#fffdf7;border-radius:14px;padding:14px;margin:12px 0;min-width:0}
+.nano-logo h4{margin:0 0 6px}
+.nano-logo ol{margin:8px 0;padding-left:22px;font-size:14px}
+.nano-logo li{margin:4px 0;overflow-wrap:anywhere}
+.nano-logo textarea{background:#fff}
+.nano-logo .acciones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nano-logo .acciones button{width:100%}
+@media(max-width:560px){.nano-logo .acciones{grid-template-columns:1fr}}
 /* Panel de control: tarjetas que nunca se salen del recuadro */
 .resumen-control{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
 .resumen-control div{background:#e8f3ee;border:1px solid var(--borde);border-radius:12px;padding:12px;text-align:center}
@@ -217,7 +226,7 @@ input,select,textarea{min-width:0}
 </dialog>
 
 <footer>Aplicación gratuita hecha por Cristian Mindrut Mindrut para pequeños emprendedores.<br>
-Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v5 · 20/12/2026</span></footer>
+Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v6 · 20/12/2026</span></footer>
 <script src="config.js"></script>
 <script>
 "use strict";
@@ -446,7 +455,37 @@ function panelTienda(s){
  </div>
  <p class="peq foto-elegida" id="tLogoElegida">${logoElegido?"Logotipo elegido: "+esc(logoElegido.name):"Todavía no has elegido ningún logotipo."}</p>
  <p class="peq">Con «Descargas / archivos» puedes buscar el logotipo entre tus archivos descargados; tiene que ser una imagen (JPG, PNG, WebP o GIF).</p>
- <p class="peq">Sin imagen, el logotipo se hace con tus iniciales y el color elegido. Todo gratis, sin IA.</p>
+ <p class="peq">Sin imagen, el logotipo se hace con tus iniciales y el color elegido. Todo gratis, sin IA dentro de esta página.</p>
+ <div class="nano-logo">
+  <h4>🍌 O crear logotipo con Nano Banana (gratis)</h4>
+  <p class="peq">Esta página no lleva IA dentro ni pide claves de pago. Te prepara un texto listo para pegarlo en Nano Banana gratuito (la app Gemini), que te crea la imagen del logotipo sin coste.</p>
+  <div class="fila2">
+   <div><label>Símbolo o idea</label><input id="nbSimbolo" placeholder="Ej.: una aceituna y una abeja"></div>
+   <div><label>Estilo</label><select id="nbEstilo">
+    <option value="artesanal y cálido">Artesanal y cálido</option>
+    <option value="moderno y sencillo">Moderno y sencillo</option>
+    <option value="clásico y elegante">Clásico y elegante</option>
+    <option value="divertido y alegre">Divertido y alegre</option>
+    <option value="rústico de pueblo">Rústico de pueblo</option>
+   </select></div>
+   <div><label>Colores</label><input id="nbColores" placeholder="Ej.: verde oliva y dorado"></div>
+   <div><label>&nbsp;</label><button type="button" class="sec" onclick="generarTextoLogoNano()">Preparar el texto para Nano Banana</button></div>
+  </div>
+  <label>Texto listo para pegar (puedes retocarlo)</label>
+  <textarea id="nbTexto" rows="5" placeholder="Toca «Preparar el texto para Nano Banana» y aquí saldrá el texto listo para copiar."></textarea>
+  <div class="acciones">
+   <button type="button" onclick="copiarTextoLogoNano()">Copiar el texto</button>
+   <button type="button" class="sec" onclick="generarTextoLogoNano()">Volver a prepararlo</button>
+  </div>
+  <p class="peq" id="nbAviso"></p>
+  <ol>
+   <li>Toca <b>«Copiar el texto»</b> aquí arriba.</li>
+   <li>Abre la app <b>Gemini</b> en tu teléfono (Nano Banana gratuito) y pega el texto en un chat nuevo. Envíalo.</li>
+   <li>Cuando te genere la imagen del logotipo, guárdala en tu teléfono (toca la imagen y elige descargar o guardar).</li>
+   <li>Vuelve a esta página y sube esa imagen aquí arriba con <b>«Elegir de la galería»</b> o <b>«Elegir de Descargas / archivos»</b>. Después toca «Guardar nombre y aspecto».</li>
+  </ol>
+  <p class="peq">⚠️ Antes de guardarlo, revisa que el <b>nombre de tu tienda se lea bien</b> en el logotipo generado, sin letras cambiadas ni raras. Si no se lee bien, pide otra versión en Gemini o usa tus iniciales con colores.</p>
+ </div>
  <button onclick="guardarTienda()">Guardar nombre y aspecto</button>
  ${s.logoImage?'<button class="sec" onclick="quitarLogo()">Quitar imagen y usar iniciales</button>':""}`}
 function guardarTienda(){const s=miTienda();s.name=$("tNombre").value.trim()||s.name;s.tagline=$("tEslogan").value;
@@ -457,6 +496,28 @@ function guardarTienda(){const s=miTienda();s.name=$("tNombre").value.trim()||s.
  const fin=()=>{logoElegido=null;guardar();pintarEscaparate();pintarPanel();alert("Guardado.")};
  if(file){const r=new FileReader();r.onload=()=>{s.logoImage=r.result;fin()};r.readAsDataURL(file)}else fin()}
 function quitarLogo(){miTienda().logoImage="";guardar();pintarEscaparate();pintarPanel()}
+/* Logotipo con Nano Banana gratuito: solo se prepara el texto para pegarlo
+   en la app Gemini; esta página no lleva IA dentro ni claves de pago */
+function generarTextoLogoNano(){const s=miTienda();
+ const nombre=($("tNombre")&&$("tNombre").value.trim())||s.name;
+ const sector=($("tSector")&&$("tSector").value.trim())||s.sector;
+ const simbolo=$("nbSimbolo").value.trim(),estilo=$("nbEstilo").value,colores=$("nbColores").value.trim();
+ let t=`Crea un logotipo cuadrado para una tienda llamada «${nombre}»`;
+ if(sector)t+=`, dedicada a ${sector}`;
+ t+=`. Estilo ${estilo}.`;
+ if(simbolo)t+=` Símbolo principal: ${simbolo}.`;
+ if(colores)t+=` Colores: ${colores}.`;
+ t+=` Fondo blanco o transparente, diseño limpio y sencillo, que se vea bien en pequeño en el teléfono. Escribe el nombre «${nombre}» con letras claras y bien escritas, sin letras cambiadas, sin texto extra y sin marcas de agua.`;
+ $("nbTexto").value=t;
+ const aviso=$("nbAviso");if(aviso)aviso.textContent="Texto preparado. Ahora toca «Copiar el texto» y pégalo en la app Gemini."}
+function copiarTextoLogoNano(){if(!$("nbTexto").value.trim())generarTextoLogoNano();
+ const texto=$("nbTexto").value,aviso=$("nbAviso");
+ const listo=()=>{if(aviso)aviso.textContent="✅ Texto copiado. Abre la app Gemini, pégalo en un chat nuevo y envíalo."};
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(texto).then(listo,()=>{$("nbTexto").select();
+   if(aviso)aviso.textContent="El texto está seleccionado: mantén pulsado sobre él y toca «Copiar»."});
+ else{$("nbTexto").select();
+  if(aviso)aviso.textContent="El texto está seleccionado: mantén pulsado sobre él y toca «Copiar»."}}
 function panelSobre(s){
  $("panelCuerpo").innerHTML=`<label>Tono de la plantilla</label>
  <select id="sTono"><option value="cercano">Cercano</option><option value="profesional">Profesional</option>
