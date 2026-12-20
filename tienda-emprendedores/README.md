@@ -82,3 +82,14 @@ tabla: cada emprendedor es una tarjeta apilada dentro de la tarjeta principal
 activar/desactivar bien visible), con un resumen en tres cajitas. En pantallas
 estrechas (360–400 px) el resto de tablas (carrito, productos, pedidos,
 empresas) también se apilan como tarjetas, sin scroll horizontal.
+
+## Selector de foto: galería o Descargas (v5, 20/12/2026)
+
+Donde se sube una foto (producto y logotipo) hay dos botones claros:
+**«Elegir de la galería»** (abre la galería de fotos, solo imágenes) y
+**«Elegir de Descargas / archivos»** (abre el selector de archivos de
+Android, donde se puede buscar en Descargas; después la página comprueba
+que el archivo elegido sea una imagen JPG, PNG, WebP o GIF y avisa si no
+lo es). El selector exacto que se abre lo decide el teléfono/navegador:
+en Chrome de Android, el botón de galería suele abrir las fotos y el de
+Descargas/archivos el explorador de archivos. Sin cámara forzada.

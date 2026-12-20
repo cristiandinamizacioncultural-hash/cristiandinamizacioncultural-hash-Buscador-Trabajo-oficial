@@ -47,6 +47,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .envio button{width:100%}
 button.whatsapp{background:#1faa55}button.telegram{background:#229ed9}button.correo{background:var(--verde2)}
 button.sin-configurar{background:#eee;color:var(--suave);border:1px dashed var(--borde)}
+/* Selector de foto: galería o Descargas/archivos, botones dentro del recuadro */
+.selector-foto{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.selector-foto button{width:100%;padding:12px 10px;font-weight:600}
+.foto-elegida{margin:4px 0 10px;overflow-wrap:anywhere}
+@media(max-width:560px){.selector-foto{grid-template-columns:1fr}}
 /* Panel de control: tarjetas que nunca se salen del recuadro */
 .resumen-control{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
 .resumen-control div{background:#e8f3ee;border:1px solid var(--borde);border-radius:12px;padding:12px;text-align:center}
@@ -212,7 +217,7 @@ input,select,textarea{min-width:0}
 </dialog>
 
 <footer>Aplicación gratuita hecha por Cristian Mindrut Mindrut para pequeños emprendedores.<br>
-Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v4 · 20/12/2026</span></footer>
+Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v5 · 20/12/2026</span></footer>
 <script src="config.js"></script>
 <script>
 "use strict";
@@ -371,13 +376,31 @@ function pintarPanel(){const s=miTienda();
  $("panelQuien").innerHTML=`Tienda: <b>${esc(s.name)}</b> · ${s.active?"activa":"desactivada por el dueño"} · El dueño de la plataforma ve solo tu 2&nbsp;% mensual y tus pedidos sin marcar cobrados.`;
  $("pestanasPanel").innerHTML=PESTANAS.map(([k,t])=>`<button class="${pestana===k?"act":""}" onclick="pestana='${k}';pintarPanel()">${t}</button>`).join("");
  ({productos:panelProductos,tienda:panelTienda,sobre:panelSobre,contactos:panelContactos,pagos:panelPagos,pedidos:panelPedidos,crm:panelCRM,empresas:panelEmpresas}[pestana])(s)}
+/* Selector de foto: galería (solo imágenes) o Descargas/archivos (selector de
+   archivos de Android; después se comprueba que sea una imagen) */
+let fotoProductoElegida=null,logoElegido=null;
+function esImagen(f){return !!f&&(((f.type||"").indexOf("image/")===0)||/\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(f.name||""))}
+function fotoSeleccionada(input,tipo){const f=input.files&&input.files[0];if(!f)return;
+ const aviso=$(tipo==="producto"?"pFotoElegida":"tLogoElegida");
+ if(!esImagen(f)){alert("Ese archivo no es una foto. Elige una imagen JPG, PNG, WebP o GIF, por favor.");
+  input.value="";return}
+ if(tipo==="producto")fotoProductoElegida=f;else logoElegido=f;
+ if(aviso)aviso.textContent=(tipo==="producto"?"Foto elegida: ":"Logotipo elegido: ")+f.name}
 function panelProductos(s){
  $("panelCuerpo").innerHTML=`<h3>Añadir producto</h3>
  <div class="fila2"><div><label>Nombre</label><input id="pNombre" placeholder="Miel de romero 500 g"></div>
  <div><label>Precio (€)</label><input id="pPrecio" type="number" step="0.01" min="0"></div>
  <div><label>Categoría</label><input id="pCat" placeholder="Miel, Aceites…"></div>
  <div><label>Foto: dirección web (URL)</label><input id="pFotoUrl" placeholder="https://…"></div></div>
- <label>O sube la foto desde tu teléfono</label><input id="pFotoFile" type="file" accept="image/*">
+ <label>O sube la foto desde tu teléfono</label>
+ <div class="selector-foto">
+  <button type="button" class="sec" onclick="document.getElementById('pFotoGaleria').click()">🖼️ Elegir de la galería</button>
+  <button type="button" class="sec" onclick="document.getElementById('pFotoDescargas').click()">📁 Elegir de Descargas / archivos</button>
+  <input id="pFotoGaleria" class="oculto" type="file" accept="image/*" onchange="fotoSeleccionada(this,'producto')">
+  <input id="pFotoDescargas" class="oculto" type="file" onchange="fotoSeleccionada(this,'producto')">
+ </div>
+ <p class="peq foto-elegida" id="pFotoElegida">${fotoProductoElegida?"Foto elegida: "+esc(fotoProductoElegida.name):"Todavía no has elegido ninguna foto."}</p>
+ <p class="peq">Con «Descargas / archivos» puedes buscar la foto entre tus archivos descargados; tiene que ser una imagen (JPG, PNG, WebP o GIF).</p>
  <p class="peq">Para mejorar la foto gratis: abre la app Gemini (Nano Banana), sube tu foto y pega este texto:
  «Mejora esta foto de producto: fondo limpio de catálogo, luz natural, que el producto y su etiqueta se vean igual que en la foto original, sin inventar texto».</p>
  <h4>Descripción con plantilla inteligente (sin IA)</h4>
@@ -395,10 +418,11 @@ function panelProductos(s){
 function generarDesc(){$("pDesc").value=plantillaDescripcion($("pNombre").value.trim()||"Este producto",$("pTrad").value.trim(),$("pBen").value.trim(),$("pProd").value.trim())}
 function guardarProducto(){const s=miTienda(),nombre=$("pNombre").value.trim(),precio=parseFloat($("pPrecio").value);
  if(!nombre||isNaN(precio))return alert("Pon nombre y precio.");
- const file=$("pFotoFile").files[0];
+ const file=fotoProductoElegida;
+ if(file&&!esImagen(file))return alert("Ese archivo no es una foto. Elige una imagen JPG, PNG, WebP o GIF, por favor.");
  const fin=img=>{s.products.push({id:uid(),name:nombre,price:precio,category:$("pCat").value.trim(),
    description:$("pDesc").value.trim(),available:true,image:img||$("pFotoUrl").value.trim()});
-  guardar();pintarEscaparate();pintarPanel();alert("Producto guardado.")};
+  fotoProductoElegida=null;guardar();pintarEscaparate();pintarPanel();alert("Producto guardado.")};
  if(file){const r=new FileReader();r.onload=()=>fin(r.result);r.readAsDataURL(file)}else fin("")}
 function alternarDisp(pid){const p=miTienda().products.find(x=>x.id===pid);p.available=!p.available;guardar();pintarEscaparate();pintarPanel()}
 function borrarProducto(pid){if(!confirm("¿Borrar este producto?"))return;const s=miTienda();
@@ -413,15 +437,24 @@ function panelTienda(s){
  <div><label>Tipo de letra</label><select id="tFont">${[["moderna","Moderna"],["clasica","Clásica"],["redonda","Redonda"],["manuscrita","Manuscrita"],["fuerte","Fuerte"]].map(([v,t])=>`<option value="${v}" ${s.nameFont===v?"selected":""}>${t}</option>`).join("")}</select></div>
  <div><label>Tamaño</label><select id="tSize">${[["pequeno","Pequeño"],["mediano","Mediano"],["grande","Grande"],["muygrande","Muy grande"],["enorme","Enorme"]].map(([v,t])=>`<option value="${v}" ${s.nameSize===v?"selected":""}>${t}</option>`).join("")}</select></div>
  <div><label>Color de la letra</label><input id="tNameColor" type="color" value="${esc(s.nameColor)}"></div></div>
- <label>O sube tu logotipo como imagen</label><input id="tLogoFile" type="file" accept="image/*">
+ <label>O sube tu logotipo como imagen</label>
+ <div class="selector-foto">
+  <button type="button" class="sec" onclick="document.getElementById('tLogoGaleria').click()">🖼️ Elegir de la galería</button>
+  <button type="button" class="sec" onclick="document.getElementById('tLogoDescargas').click()">📁 Elegir de Descargas / archivos</button>
+  <input id="tLogoGaleria" class="oculto" type="file" accept="image/*" onchange="fotoSeleccionada(this,'logotipo')">
+  <input id="tLogoDescargas" class="oculto" type="file" onchange="fotoSeleccionada(this,'logotipo')">
+ </div>
+ <p class="peq foto-elegida" id="tLogoElegida">${logoElegido?"Logotipo elegido: "+esc(logoElegido.name):"Todavía no has elegido ningún logotipo."}</p>
+ <p class="peq">Con «Descargas / archivos» puedes buscar el logotipo entre tus archivos descargados; tiene que ser una imagen (JPG, PNG, WebP o GIF).</p>
  <p class="peq">Sin imagen, el logotipo se hace con tus iniciales y el color elegido. Todo gratis, sin IA.</p>
  <button onclick="guardarTienda()">Guardar nombre y aspecto</button>
  ${s.logoImage?'<button class="sec" onclick="quitarLogo()">Quitar imagen y usar iniciales</button>':""}`}
 function guardarTienda(){const s=miTienda();s.name=$("tNombre").value.trim()||s.name;s.tagline=$("tEslogan").value;
  s.sector=$("tSector").value;s.logoColor=$("tLogoColor").value;s.nameAlign=$("tAlign").value;s.nameFont=$("tFont").value;
  s.nameSize=$("tSize").value;s.nameColor=$("tNameColor").value;
- const file=$("tLogoFile").files[0];
- const fin=()=>{guardar();pintarEscaparate();pintarPanel();alert("Guardado.")};
+ const file=logoElegido;
+ if(file&&!esImagen(file))return alert("Ese archivo no es una foto. Elige una imagen JPG, PNG, WebP o GIF, por favor.");
+ const fin=()=>{logoElegido=null;guardar();pintarEscaparate();pintarPanel();alert("Guardado.")};
  if(file){const r=new FileReader();r.onload=()=>{s.logoImage=r.result;fin()};r.readAsDataURL(file)}else fin()}
 function quitarLogo(){miTienda().logoImage="";guardar();pintarEscaparate();pintarPanel()}
 function panelSobre(s){
