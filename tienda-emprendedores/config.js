@@ -6,11 +6,9 @@
 // por WhatsApp, Telegram o correo a estos contactos, para que
 // Cristian ponga en marcha o pare la tienda desde su panel de control.
 //
-// *** HUECO DE CONFIGURACIÓN: Telegram ***
-// El usuario de Telegram de Cristian aún no consta. Cuando lo tenga,
-// escribirlo en ownerTelegram SIN la @ (ej.: "cristianmindrut") y el
-// botón de Telegram empezará a funcionar. Mientras esté vacío, el
-// botón avisa de que falta configurarlo y no se rompe nada.
+// Telegram de Cristian: @cristianmindrut (creado y guardado por él el
+// 20/12/2026). En ownerTelegram va SIN la @; el botón de Telegram abre
+// t.me/cristianmindrut con el mensaje de alta/baja ya escrito.
 //
 // Configuración de Supabase (base de datos gratuita).
 // Mientras estos dos huecos estén vacíos, la página funciona en
@@ -26,7 +24,7 @@
 window.TIENDA_CONFIG = {
   ownerWhatsApp: "34685416716",              // WhatsApp público de Cristian (con prefijo 34)
   ownerEmail: "cristianmindrutmindrut@gmail.com", // correo público de Cristian
-  ownerTelegram: "",                          // <-- HUECO: usuario de Telegram de Cristian, sin @
+  ownerTelegram: "cristianmindrut",           // usuario de Telegram de Cristian, sin @ (@cristianmindrut)
   supabaseUrl: "",      // ej.: "https://xxxxxxxx.supabase.co"
   supabaseAnonKey: ""   // clave anon public del proyecto
 };

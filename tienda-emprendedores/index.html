@@ -164,7 +164,7 @@ button.sin-configurar{background:#eee;color:var(--suave);border:1px dashed var(-
 </dialog>
 
 <footer>Aplicación gratuita hecha por Cristian Mindrut Mindrut para pequeños emprendedores.<br>
-Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v2 · 20/12/2026</span></footer>
+Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v3 · 20/12/2026</span></footer>
 <script src="config.js"></script>
 <script>
 "use strict";
@@ -545,7 +545,7 @@ function enviarAltaBaja(canal){const cfg=window.TIENDA_CONFIG||{},texto=textoAlt
  else if(canal==="telegram"){
   const tg=String(cfg.ownerTelegram||"").replace("@","").trim();
   if(!tg)return alert("Cristian aún no ha configurado su usuario de Telegram en esta página. Envía tu solicitud por WhatsApp o por correo, por favor.");
-  window.open("https://t.me/share/url?url="+encodeURIComponent(location.href)+"&text="+encodeURIComponent(texto),"_blank")}
+  window.open("https://t.me/"+tg+"?text="+encodeURIComponent(texto),"_blank")}
  else{
   const correo=String(cfg.ownerEmail||"").trim();
   if(!correo)return alert("El correo de Cristian aún no está configurado: usa WhatsApp.");

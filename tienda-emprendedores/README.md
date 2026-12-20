@@ -15,12 +15,11 @@ cada página.
 En la página principal hay un botón visible **«Darme de alta o de baja»**:
 abre un formulario sencillo (nombre, nombre de la tienda, alta o baja,
 teléfono/correo de contacto y mensaje opcional) y prepara el mensaje ya
-escrito para enviarlo a Cristian por **WhatsApp** o **correo** (contactos
-públicos en `config.js`), para que él ponga en marcha o pare la tienda
-desde su panel de control a petición del cliente. El botón de **Telegram**
-queda preparado: falta el usuario de Telegram de Cristian, que se escribe
-en el hueco `ownerTelegram` de `config.js` (sin @); mientras esté vacío, el
-botón lo indica y no se rompe nada.
+escrito para enviarlo a Cristian por **WhatsApp**, **Telegram**
+(@cristianmindrut, creado por él el 20/12/2026 y configurado en
+`ownerTelegram` de `config.js`, sin @) o **correo** (contactos públicos en
+`config.js`), para que él ponga en marcha o pare la tienda desde su panel
+de control a petición del cliente.
 
 ## Estado actual: modo local de demostración
 
@@ -56,7 +55,8 @@ debería pausarse) y las fotos ocupan el 1 GB gratuito de Storage.
 - `index.html` — la aplicación completa (escaparate, carrito y pago,
   registro, panel propio, panel de control).
 - `config.js` — contactos públicos de Cristian para alta/baja (WhatsApp,
-  correo y hueco de Telegram) y huecos para la URL y la clave anon de Supabase.
+  Telegram @cristianmindrut y correo) y huecos para la URL y la clave anon
+  de Supabase.
 - `supabase.sql` — tablas y políticas de seguridad (cada tienda aislada;
   el dueño solo ve el 2 % y los pedidos sin cobrar).
 - `manifest.json`, `sw.js`, `icon.svg` — instalación en el teléfono con
