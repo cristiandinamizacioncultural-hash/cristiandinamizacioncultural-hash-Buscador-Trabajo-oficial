@@ -25,8 +25,10 @@ button.peligro{background:var(--rojo)}button:disabled{opacity:.5}
 main{max-width:1000px;margin:auto;padding:16px}
 .aviso{background:#fff8e1;border:1px solid var(--dorado);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px}
 .carta{background:var(--carta);border:1px solid var(--borde);border-radius:14px;padding:16px;margin-bottom:14px}
-.rotulo{display:flex;gap:14px;align-items:center}
-.logo{width:76px;height:76px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;font-weight:700;flex:none;overflow:hidden}
+.rotulo{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logo{width:min(var(--logo-tam,76px),100%);aspect-ratio:1/1;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:var(--logo-letra,30px);font-weight:700;flex:none;overflow:hidden}
+.vista-logo{border:1px dashed var(--borde);border-radius:14px;padding:14px;margin:6px 0 12px;background:#fffdf7;overflow:hidden}
+.vista-logo .rotulo{justify-content:flex-start}
 .logo img{width:100%;height:100%;object-fit:cover}
 h1{margin:0;line-height:1.15}.eslogan{color:var(--suave);font-style:italic;margin-top:4px}
 .rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
@@ -91,7 +93,7 @@ input,select,textarea{min-width:0}
 @media(max-width:640px){
  main{padding:12px}.carta{padding:14px}header{padding:12px}
  header b{flex:1 1 100%;margin-right:0}
- .logo{width:60px;height:60px;border-radius:15px;font-size:24px}
+ .logo{border-radius:15px}
  .rejilla{grid-template-columns:1fr}
  .resumen-control{grid-template-columns:1fr 1fr 1fr;gap:7px}
  .resumen-control div{padding:9px 5px}.resumen-control b{font-size:18px}
@@ -111,7 +113,7 @@ input,select,textarea{min-width:0}
 @media(max-width:380px){
  .resumen-control{grid-template-columns:1fr}
  .datos-emprendedor{grid-template-columns:1fr}
- .rotulo{gap:10px}.logo{width:54px;height:54px}
+ .rotulo{gap:10px}
 }
 </style>
 </head>
@@ -230,7 +232,7 @@ input,select,textarea{min-width:0}
 </dialog>
 
 <footer>Aplicación gratuita hecha por Cristian Mindrut Mindrut para pequeños emprendedores.<br>
-Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v7 · 20/12/2026</span></footer>
+Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v8 · 20/12/2026</span></footer>
 <script src="config.js"></script>
 <script>
 "use strict";
@@ -241,7 +243,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return "h"+h};
 const CLAVE="tiendaEmprendedoresV1";
 function tiendaBase(o){return Object.assign({id:uid(),ownerName:"",email:"",pass:"",name:"Mi tienda",tagline:"",sector:"",about:"",phone:"",whatsapp:"",telegram:"",contactEmail:"",
-logoColor:"#1d6b4f",logoImage:"",nameAlign:"center",nameFont:"moderna",nameSize:"grande",nameColor:"#14503a",active:true,isPrincipal:false,
+logoColor:"#1d6b4f",logoImage:"",logoSize:"mediano",nameAlign:"center",nameFont:"moderna",nameSize:"grande",nameColor:"#14503a",active:true,isPrincipal:false,
 products:[],orders:[],sales:[],customers:[],companies:[],
 payments:{transferencia:false,iban:"",titular:"",efectivo:true,bizum:false,bizumNumero:"",acordado:true,instrucciones:""}},o||{})}
 function estadoInicial(){const p=tiendaBase({id:"principal",ownerName:"Cristian Mindrut Mindrut",name:"De tierra Granaina",tagline:"\" De aquí, pa' ti \"",
@@ -272,12 +274,16 @@ function avisoModo(){const c=window.TIENDA_CONFIG||{};
  ?"<b>Supabase configurado.</b> Revisa el README para activar la sincronización multiusuario."
  :"<b>Modo local de demostración:</b> todo funciona y se guarda <b>solo en este teléfono/navegador</b> (localStorage). Para que cada emprendedor entre desde su teléfono y Cristian vea su 2&nbsp;% de todos, hay que conectar la base de datos gratuita Supabase (pasos en el README). Sin eso, los datos no viajan entre teléfonos."}
 function iniciales(n){return n.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"T"}
+/* Tamaños del logotipo: de Pequeño a Exagerado (el más grande, adaptable al ancho) */
+const TAMANOS_LOGO={pequeno:[52,20],mediano:[76,30],grande:[104,40],muygrande:[140,54],exagerado:[190,72]};
+function aplicarTamanoLogo(el,tamano){const [px,letra]=TAMANOS_LOGO[tamano]||TAMANOS_LOGO.mediano;
+ el.style.setProperty("--logo-tam",px+"px");el.style.setProperty("--logo-letra",letra+"px")}
 function pintarEscaparate(){
  const activas=E.stores.filter(s=>s.active);
  if(!activas.find(s=>s.id===tiendaActual))tiendaActual=(activas[0]||E.stores[0]).id;
  $("selTienda").innerHTML=activas.map(s=>`<option value="${s.id}" ${s.id===tiendaActual?"selected":""}>${esc(s.name)}</option>`).join("");
  const s=tienda(tiendaActual);
- $("logoTienda").style.background=s.logoColor;
+ $("logoTienda").style.background=s.logoColor;aplicarTamanoLogo($("logoTienda"),s.logoSize);
  $("logoTienda").innerHTML=s.logoImage?`<img src="${esc(s.logoImage)}" alt="Logotipo">`:esc(iniciales(s.name));
  const nom=$("nombreTienda");nom.textContent=s.name;
  nom.style.textAlign=s.nameAlign;nom.style.color=s.nameColor;
@@ -389,17 +395,19 @@ function pintarPanel(){const s=miTienda();
   $("pestanasPanel").innerHTML="";$("panelCuerpo").innerHTML='<button onclick="ver(\'cuenta\')">Crear mi tienda gratis</button>';return}
  $("panelQuien").innerHTML=`Tienda: <b>${esc(s.name)}</b> · ${s.active?"activa":"desactivada por el dueño"} · El dueño de la plataforma ve solo tu 2&nbsp;% mensual y tus pedidos sin marcar cobrados.`;
  $("pestanasPanel").innerHTML=PESTANAS.map(([k,t])=>`<button class="${pestana===k?"act":""}" onclick="pestana='${k}';pintarPanel()">${t}</button>`).join("");
- ({productos:panelProductos,tienda:panelTienda,sobre:panelSobre,contactos:panelContactos,pagos:panelPagos,pedidos:panelPedidos,crm:panelCRM,empresas:panelEmpresas}[pestana])(s)}
+ ({productos:panelProductos,tienda:s2=>{panelTienda(s2);actualizarVistaLogo()},sobre:panelSobre,contactos:panelContactos,pagos:panelPagos,pedidos:panelPedidos,crm:panelCRM,empresas:panelEmpresas}[pestana])(s)}
 /* Selector de foto: galería (solo imágenes) o Descargas/archivos (selector de
    archivos de Android; después se comprueba que sea una imagen) */
-let fotoProductoElegida=null,logoElegido=null;
+let fotoProductoElegida=null,logoElegido=null,logoVistaUrl="";
 function esImagen(f){return !!f&&(((f.type||"").indexOf("image/")===0)||/\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(f.name||""))}
 function fotoSeleccionada(input,tipo){const f=input.files&&input.files[0];if(!f)return;
  const aviso=$(tipo==="producto"?"pFotoElegida":"tLogoElegida");
  if(!esImagen(f)){alert("Ese archivo no es una foto. Elige una imagen JPG, PNG, WebP o GIF, por favor.");
   input.value="";return}
- if(tipo==="producto")fotoProductoElegida=f;else logoElegido=f;
- if(aviso)aviso.textContent=(tipo==="producto"?"Foto elegida: ":"Logotipo elegido: ")+f.name}
+ if(tipo==="producto")fotoProductoElegida=f;else{logoElegido=f;
+  if(logoVistaUrl)URL.revokeObjectURL(logoVistaUrl);logoVistaUrl=URL.createObjectURL(f)}
+ if(aviso)aviso.textContent=(tipo==="producto"?"Foto elegida: ":"Logotipo elegido: ")+f.name;
+ if(tipo==="logotipo")actualizarVistaLogo()}
 function panelProductos(s){
  $("panelCuerpo").innerHTML=`<h3>Añadir producto</h3>
  <div class="fila2"><div><label>Nombre</label><input id="pNombre" placeholder="Miel de romero 500 g"></div>
@@ -443,14 +451,19 @@ function borrarProducto(pid){if(!confirm("¿Borrar este producto?"))return;const
  s.products=s.products.filter(x=>x.id!==pid);guardar();pintarEscaparate();pintarPanel()}
 function panelTienda(s){
  $("panelCuerpo").innerHTML=`<div class="fila2">
- <div><label>Nombre de la tienda</label><input id="tNombre" value="${esc(s.name)}"></div>
+ <div><label>Nombre de la tienda</label><input id="tNombre" value="${esc(s.name)}" oninput="actualizarVistaLogo()"></div>
  <div><label>Eslogan</label><input id="tEslogan" value="${esc(s.tagline)}"></div>
  <div><label>Sector</label><input id="tSector" value="${esc(s.sector)}"></div>
- <div><label>Color del logotipo (iniciales)</label><input id="tLogoColor" type="color" value="${esc(s.logoColor)}"></div>
+ <div><label>Color del logotipo (iniciales)</label><input id="tLogoColor" type="color" value="${esc(s.logoColor)}" oninput="actualizarVistaLogo()"></div>
  <div><label>Alineación del nombre</label><select id="tAlign">${[["left","Alineado a la izquierda"],["center","Centrado (recomendada)"],["right","Alineado a la derecha"],["justify","Justificado"]].map(([v,t])=>`<option value="${v}" ${s.nameAlign===v?"selected":""}>${t}</option>`).join("")}</select></div>
  <div><label>Tipo de letra</label><select id="tFont">${[["moderna","Moderna"],["clasica","Clásica"],["redonda","Redonda"],["manuscrita","Manuscrita"],["fuerte","Fuerte"]].map(([v,t])=>`<option value="${v}" ${s.nameFont===v?"selected":""}>${t}</option>`).join("")}</select></div>
- <div><label>Tamaño</label><select id="tSize">${[["pequeno","Pequeño"],["mediano","Mediano"],["grande","Grande"],["muygrande","Muy grande"],["enorme","Enorme"]].map(([v,t])=>`<option value="${v}" ${s.nameSize===v?"selected":""}>${t}</option>`).join("")}</select></div>
+ <div><label>Tamaño del nombre</label><select id="tSize">${[["pequeno","Pequeño"],["mediano","Mediano"],["grande","Grande"],["muygrande","Muy grande"],["enorme","Enorme"]].map(([v,t])=>`<option value="${v}" ${s.nameSize===v?"selected":""}>${t}</option>`).join("")}</select></div>
  <div><label>Color de la letra</label><input id="tNameColor" type="color" value="${esc(s.nameColor)}"></div></div>
+ <div><label>Tamaño del logotipo</label><select id="tLogoSize" onchange="actualizarVistaLogo()">${[["pequeno","Pequeño"],["mediano","Mediano"],["grande","Grande"],["muygrande","Muy grande"],["exagerado","Exagerado"]].map(([v,t])=>`<option value="${v}" ${(s.logoSize||"mediano")===v?"selected":""}>${t}</option>`).join("")}</select></div>
+ <div class="vista-logo"><p class="peq" style="margin:0 0 10px">Vista previa del logotipo (así se verá en tu escaparate):</p>
+  <div class="rotulo"><div class="logo" id="vistaLogo"></div>
+  <div style="flex:1;min-width:140px"><b id="vistaLogoNombre" style="font-size:22px"></b>
+  <div class="peq" id="vistaLogoTamano"></div></div></div></div>
  <label>O sube tu logotipo como imagen</label>
  <div class="selector-foto">
   <button type="button" class="sec" onclick="document.getElementById('tLogoGaleria').click()">🖼️ Elegir de la galería</button>
@@ -493,12 +506,21 @@ function panelTienda(s){
  </div>
  <button onclick="guardarTienda()">Guardar nombre y aspecto</button>
  ${s.logoImage?'<button class="sec" onclick="quitarLogo()">Quitar imagen y usar iniciales</button>':""}`}
+function actualizarVistaLogo(){const el=$("vistaLogo");if(!el)return;const s=miTienda();if(!s)return;
+ const tamano=($("tLogoSize")&&$("tLogoSize").value)||s.logoSize||"mediano";
+ const nombre=($("tNombre")&&$("tNombre").value.trim())||s.name;
+ el.style.background=($("tLogoColor")&&$("tLogoColor").value)||s.logoColor;
+ aplicarTamanoLogo(el,tamano);
+ const img=logoVistaUrl||s.logoImage;
+ el.innerHTML=img?`<img src="${esc(img)}" alt="Logotipo">`:esc(iniciales(nombre));
+ $("vistaLogoNombre").textContent=nombre;
+ $("vistaLogoTamano").textContent="Tamaño: "+({pequeno:"Pequeño",mediano:"Mediano",grande:"Grande",muygrande:"Muy grande",exagerado:"Exagerado"}[tamano]||"Mediano")}
 function guardarTienda(){const s=miTienda();s.name=$("tNombre").value.trim()||s.name;s.tagline=$("tEslogan").value;
  s.sector=$("tSector").value;s.logoColor=$("tLogoColor").value;s.nameAlign=$("tAlign").value;s.nameFont=$("tFont").value;
- s.nameSize=$("tSize").value;s.nameColor=$("tNameColor").value;
+ s.nameSize=$("tSize").value;s.nameColor=$("tNameColor").value;s.logoSize=$("tLogoSize").value;
  const file=logoElegido;
  if(file&&!esImagen(file))return alert("Ese archivo no es una foto. Elige una imagen JPG, PNG, WebP o GIF, por favor.");
- const fin=()=>{logoElegido=null;guardar();pintarEscaparate();pintarPanel();alert("Guardado.")};
+ const fin=()=>{logoElegido=null;if(logoVistaUrl){URL.revokeObjectURL(logoVistaUrl);logoVistaUrl=""}guardar();pintarEscaparate();pintarPanel();alert("Guardado.")};
  if(file){const r=new FileReader();r.onload=()=>{s.logoImage=r.result;fin()};r.readAsDataURL(file)}else fin()}
 function quitarLogo(){miTienda().logoImage="";guardar();pintarEscaparate();pintarPanel()}
 /* Logotipo con Nano Banana gratuito: solo se prepara el texto para pegarlo

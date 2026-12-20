@@ -115,3 +115,15 @@ fondo verde oscuro, texto blanco en negrita y borde claro
 (`aria-current="page"`), y el marcado se actualiza al cambiar de vista,
 también cuando se llega por otros caminos (añadir al carrito, registrarse,
 entrar en Mi panel o en Control, cerrar sesión).
+
+## Tamaños del logotipo (v8, 20/12/2026)
+
+En **Mi panel → Nombre y logotipo** hay un menú **«Tamaño del logotipo»**
+con cinco opciones: **Pequeño, Mediano, Grande, Muy grande y Exagerado**.
+Al elegir se ve una **vista previa en vivo** (con las iniciales y el color,
+o con la imagen subida/elegida y el nombre de la tienda), se guarda con el
+botón «Guardar nombre y aspecto» y se aplica en el escaparate tanto al
+logotipo de iniciales como a la imagen subida. «Exagerado» es visiblemente
+el más grande y en pantallas estrechas se adapta al ancho disponible sin
+salirse del recuadro (el rótulo se reparte y el logotipo nunca supera el
+ancho de su tarjeta). Sin IA.
