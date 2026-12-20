@@ -132,3 +132,8 @@ ancho de su tarjeta). Sin IA.
 ## Sin 2 %: recompensa voluntaria en productos (v9, 20/12/2026)
 
 Cristian decidió no cobrar ningún 2 % («esto trae mucho lío»). La tienda es gratuita, sin porcentajes. Si un emprendedor quiere agradecerlo, puede recompensar a Cristian con productos de su tierra —miel, aceite, queso, almendras…—, de forma voluntaria y sin obligación. El panel de Control ya no calcula ningún porcentaje.
+
+
+## Beneficios solo a título informativo (v10, 20/12/2026)
+
+En el panel de Control, Cristian ve los beneficios registrados de cada emprendedor (este mes y en total) solo a título informativo, para ver cómo les va. Sin porcentajes y sin cobrar nada por ello; la recompensa sigue siendo voluntaria en productos.

@@ -175,7 +175,7 @@ input,select,textarea{min-width:0}
 
 <section id="v-cuenta" class="oculto">
   <div class="carta"><h2>Crear mi tienda gratis</h2>
-    <p class="peq">Tu tienda es gratuita, sin porcentajes ni comisiones de plataforma. El dueño solo ve cuántos pedidos llevas sin marcar cobrados y puede activar o desactivar tu página. Si la tienda te ayuda y quieres agradecerlo, puedes recompensar a Cristian con productos de tu tierra —miel, aceite, queso, almendras…—, de forma voluntaria y sin obligación.</p>
+    <p class="peq">Tu tienda es gratuita, sin porcentajes ni comisiones de plataforma. El dueño solo ve tus beneficios registrados a título informativo y cuántos pedidos llevas sin marcar cobrados, y puede activar o desactivar tu página. No te cobra nada por ello. Si la tienda te ayuda y quieres agradecerlo, puedes recompensar a Cristian con productos de tu tierra —miel, aceite, queso, almendras…—, de forma voluntaria y sin obligación.</p>
     <div class="fila2">
       <div><label>Tu nombre</label><input id="regNombre"></div>
       <div><label>Nombre de tu tienda</label><input id="regTienda"></div>
@@ -233,7 +233,7 @@ input,select,textarea{min-width:0}
 </dialog>
 
 <footer>Aplicación gratuita hecha por Cristian Mindrut Mindrut para pequeños emprendedores.<br>
-Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v9 · 20/12/2026</span></footer>
+Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v10 · 20/12/2026</span></footer>
 <script src="config.js"></script>
 <script>
 "use strict";
@@ -394,7 +394,7 @@ const PESTANAS=[["productos","Productos"],["tienda","Nombre y logotipo"],["sobre
 function pintarPanel(){const s=miTienda();
  if(!s){$("panelQuien").textContent="Primero crea tu tienda gratis o entra con tu correo.";
   $("pestanasPanel").innerHTML="";$("panelCuerpo").innerHTML='<button onclick="ver(\'cuenta\')">Crear mi tienda gratis</button>';return}
- $("panelQuien").innerHTML=`Tienda: <b>${esc(s.name)}</b> · ${s.active?"activa":"desactivada por el dueño"} · Tu tienda es gratuita, sin porcentajes. El dueño solo ve tus pedidos sin marcar cobrados.`;
+ $("panelQuien").innerHTML=`Tienda: <b>${esc(s.name)}</b> · ${s.active?"activa":"desactivada por el dueño"} · Tu tienda es gratuita, sin porcentajes. El dueño solo ve tus beneficios registrados a título informativo y tus pedidos sin marcar cobrados; no te cobra nada.`;
  $("pestanasPanel").innerHTML=PESTANAS.map(([k,t])=>`<button class="${pestana===k?"act":""}" onclick="pestana='${k}';pintarPanel()">${t}</button>`).join("");
  ({productos:panelProductos,tienda:s2=>{panelTienda(s2);actualizarVistaLogo()},sobre:panelSobre,contactos:panelContactos,pagos:panelPagos,pedidos:panelPedidos,crm:panelCRM,empresas:panelEmpresas}[pestana])(s)}
 /* Selector de foto: galería (solo imágenes) o Descargas/archivos (selector de
@@ -668,12 +668,14 @@ function pintarControl(){
   <div><b>${empr.length}</b><span>Emprendedores</span></div>
   <div><b>${empr.filter(s=>s.active).length}</b><span>Páginas activas</span></div>
   <div><b>🍯</b><span>Sin porcentajes: recompensa voluntaria en productos</span></div></div>
- <p class="peq">Aquí ves cada tienda y cuántos pedidos lleva sin marcar cobrados. No ves sus ventas, productos ni clientes. No hay ningún porcentaje: si un emprendedor quiere agradecértelo, puede recompensarte con productos de su tierra —miel, aceite, queso, almendras…—, de forma voluntaria.</p>`+
+ <p class="peq">Aquí ves cada tienda, sus beneficios registrados solo a título informativo y cuántos pedidos lleva sin marcar cobrados. No ves sus productos ni clientes. No hay ningún porcentaje ni cobro: los beneficios son solo para que veas cómo les va; si un emprendedor quiere agradecértelo, puede recompensarte con productos de su tierra —miel, aceite, queso, almendras…—, de forma voluntaria.</p>`+
  (empr.length?`<div class="lista-emprendedores">`+
   empr.map(s=>{const sinCobrar=s.orders.filter(o=>o.status==="pendiente").length;
    return `<article class="emprendedor"><h3>${esc(s.name)}</h3>
    <div class="contacto">${esc(s.ownerName)}<br>${esc(s.email)}</div>
    <div class="datos-emprendedor">
+    <div><span>Beneficios este mes (solo informativo)</span><b>${eur(ventasMes(s,mes))}</b></div>
+    <div><span>Beneficios en total (solo informativo)</span><b>${eur(s.sales.reduce((a,v)=>a+v.amount,0))}</b></div>
     <div><span>Pedidos sin cobrar</span><b>${sinCobrar}</b></div></div>
    <div class="estado-pagina"><span class="estado ${s.active?"activa":"desactivada"}">Página ${s.active?"activa":"desactivada"}</span>
    <button class="${s.active?"peligro":""}" onclick="alternarTienda('${s.id}')">${s.active?"Desactivar":"Activar"}</button></div></article>`}).join("")+"</div>"
