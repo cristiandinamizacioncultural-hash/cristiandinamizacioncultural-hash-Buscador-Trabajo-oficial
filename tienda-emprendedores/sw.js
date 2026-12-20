@@ -1,4 +1,4 @@
-const CACHE = "tienda-emprendedores-v3";
+const CACHE = "tienda-emprendedores-v4";
 const ARCHIVOS = ["./", "index.html", "config.js", "manifest.json", "icon.svg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));

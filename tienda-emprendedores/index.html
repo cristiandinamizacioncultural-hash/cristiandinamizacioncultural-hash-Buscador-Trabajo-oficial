@@ -47,6 +47,54 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .envio button{width:100%}
 button.whatsapp{background:#1faa55}button.telegram{background:#229ed9}button.correo{background:var(--verde2)}
 button.sin-configurar{background:#eee;color:var(--suave);border:1px dashed var(--borde)}
+/* Panel de control: tarjetas que nunca se salen del recuadro */
+.resumen-control{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.resumen-control div{background:#e8f3ee;border:1px solid var(--borde);border-radius:12px;padding:12px;text-align:center}
+.resumen-control b{display:block;font-size:22px;color:var(--verde2)}
+.resumen-control span{font-size:13px;color:var(--suave)}
+.lista-emprendedores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:12px}
+.emprendedor{border:1px solid var(--borde);border-radius:14px;padding:14px;background:#fffdf7;min-width:0}
+.emprendedor h3{margin:0 0 4px;font-size:19px;overflow-wrap:anywhere}
+.emprendedor .contacto{color:var(--suave);font-size:13px;overflow-wrap:anywhere}
+.datos-emprendedor{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.datos-emprendedor div{background:#f7f4ec;border-radius:10px;padding:10px;min-width:0}
+.datos-emprendedor span{display:block;font-size:12px;color:var(--suave);margin-bottom:3px}
+.datos-emprendedor b{font-size:19px;color:var(--verde2);overflow-wrap:anywhere}
+.estado-pagina{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--borde);padding-top:12px}
+.estado-pagina .estado{font-weight:700}.estado-pagina .activa{color:var(--verde2)}.estado-pagina .desactivada{color:var(--rojo)}
+.estado-pagina button{min-width:118px}
+.historial{margin-top:10px;font-size:13px;color:var(--suave);overflow-wrap:anywhere}
+/* Ajustes generales para pantallas estrechas */
+img,video{max-width:100%}
+.carta,.aviso,.prod{min-width:0;overflow-wrap:break-word}
+.rotulo>div{min-width:0}h1,.eslogan{overflow-wrap:anywhere}
+button{max-width:100%;white-space:normal}
+input,select,textarea{min-width:0}
+@media(max-width:640px){
+ main{padding:12px}.carta{padding:14px}header{padding:12px}
+ header b{flex:1 1 100%;margin-right:0}
+ .logo{width:60px;height:60px;border-radius:15px;font-size:24px}
+ .rejilla{grid-template-columns:1fr}
+ .resumen-control{grid-template-columns:1fr 1fr 1fr;gap:7px}
+ .resumen-control div{padding:9px 5px}.resumen-control b{font-size:18px}
+ .datos-emprendedor{grid-template-columns:1fr 1fr;gap:8px}
+ .estado-pagina button{flex:1}
+ /* Las demás tablas se apilan como tarjetas dentro de su recuadro */
+ table,tbody,tr,td{display:block;width:100%}
+ tr{border:1px solid var(--borde);border-radius:12px;padding:8px 10px;margin-bottom:10px;background:#fffdf7}
+ tr:has(>th){display:none}
+ td{border-bottom:0;padding:4px 0;overflow-wrap:anywhere}
+ td.der{text-align:left}
+ td button{margin:3px 4px 3px 0}
+ dialog{width:calc(100vw - 24px);padding:16px}
+ .alta-baja button{width:100%;padding:14px 10px}
+ .pestanas button{flex:1 1 auto}
+}
+@media(max-width:380px){
+ .resumen-control{grid-template-columns:1fr}
+ .datos-emprendedor{grid-template-columns:1fr}
+ .rotulo{gap:10px}.logo{width:54px;height:54px}
+}
 </style>
 </head>
 <body>
@@ -164,7 +212,7 @@ button.sin-configurar{background:#eee;color:var(--suave);border:1px dashed var(-
 </dialog>
 
 <footer>Aplicación gratuita hecha por Cristian Mindrut Mindrut para pequeños emprendedores.<br>
-Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v3 · 20/12/2026</span></footer>
+Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v4 · 20/12/2026</span></footer>
 <script src="config.js"></script>
 <script>
 "use strict";
@@ -495,17 +543,23 @@ function pintarControl(){
  const mes=new Date().toISOString().slice(0,7);
  const empr=E.stores.filter(s=>!s.isPrincipal);
  const total2=empr.reduce((a,s)=>a+ventasMes(s,mes)*0.02,0);
- $("controlCuerpo").innerHTML=`<p>Emprendedores: <b>${empr.length}</b> · Páginas activas: <b>${empr.filter(s=>s.active).length}</b><br>
- Tu 2&nbsp;% de este mes: <b>${eur(total2)}</b></p>
+ $("controlCuerpo").innerHTML=`<div class="resumen-control">
+  <div><b>${empr.length}</b><span>Emprendedores</span></div>
+  <div><b>${empr.filter(s=>s.active).length}</b><span>Páginas activas</span></div>
+  <div><b>${eur(total2)}</b><span>Tu 2&nbsp;% de este mes</span></div></div>
  <p class="peq">Aquí solo ves tu 2&nbsp;% mensual de cada tienda y cuántos pedidos lleva sin marcar cobrados. No ves sus ventas, productos ni clientes.</p>`+
- (empr.length?`<table><tr><th>Emprendedor</th><th>Tu 2% este mes</th><th>Pedidos sin cobrar</th><th>Página</th></tr>`+
+ (empr.length?`<div class="lista-emprendedores">`+
   empr.map(s=>{const sinCobrar=s.orders.filter(o=>o.status==="pendiente").length;
    const meses=[...new Set(s.sales.map(v=>v.date.slice(0,7)))].sort().reverse();
    const hist=meses.map(m=>`${m}: ${eur(ventasMes(s,m)*0.02)}`).join("<br>");
-   return `<tr><td><b>${esc(s.name)}</b><br><span class="peq">${esc(s.ownerName)} · ${esc(s.email)}</span>
-   ${hist?`<br><span class="peq">${hist}</span>`:""}</td>
-   <td><b>${eur(ventasMes(s,mes)*0.02)}</b></td><td>${sinCobrar}</td>
-   <td>${s.active?"Activa":"Desactivada"}<br><button class="mini ${s.active?"peligro":""}" onclick="alternarTienda('${s.id}')">${s.active?"Desactivar":"Activar"}</button></td></tr>`}).join("")+"</table>"
+   return `<article class="emprendedor"><h3>${esc(s.name)}</h3>
+   <div class="contacto">${esc(s.ownerName)}<br>${esc(s.email)}</div>
+   <div class="datos-emprendedor">
+    <div><span>Tu 2&nbsp;% este mes</span><b>${eur(ventasMes(s,mes)*0.02)}</b></div>
+    <div><span>Pedidos sin cobrar</span><b>${sinCobrar}</b></div></div>
+   ${hist?`<div class="historial"><b>Historial de tu 2&nbsp;%</b><br>${hist}</div>`:""}
+   <div class="estado-pagina"><span class="estado ${s.active?"activa":"desactivada"}">Página ${s.active?"activa":"desactivada"}</span>
+   <button class="${s.active?"peligro":""}" onclick="alternarTienda('${s.id}')">${s.active?"Desactivar":"Activar"}</button></div></article>`}).join("")+"</div>"
   :"<p>Aún no hay emprendedores. Comparte el enlace de esta página con pequeños emprendedores: al crear su tienda gratis aparecerán aquí.</p>")+
  `<p><button class="sec mini" onclick="controlAbierto=false;pintarControl()">Cerrar panel de control</button></p>`}
 function crearClaveDueno(){const c=$("claveDueno").value;if(c.length<6)return alert("Clave de al menos 6 caracteres.");

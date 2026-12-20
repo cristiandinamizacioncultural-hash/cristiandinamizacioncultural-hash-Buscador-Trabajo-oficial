@@ -72,3 +72,13 @@ debería pausarse) y las fotos ocupan el 1 GB gratuito de Storage.
 - Sin ventas reales ni alta antes de la cita del SEPE del 7/01/2027: el 2 %
   es un ingreso y hay que preguntar cómo afecta a la prestación/subsidio
   y a un futuro IMV.
+
+## Diseño móvil (v4, 20/12/2026)
+
+Tras la captura de Cristian en la que la tabla del panel de control se salía
+del recuadro por la derecha en su teléfono, el panel de control ya no usa
+tabla: cada emprendedor es una tarjeta apilada dentro de la tarjeta principal
+(nombre, correo, tu 2 % este mes, pedidos sin cobrar, estado y botón
+activar/desactivar bien visible), con un resumen en tres cajitas. En pantallas
+estrechas (360–400 px) el resto de tablas (carrito, productos, pedidos,
+empresas) también se apilan como tarjetas, sin scroll horizontal.
