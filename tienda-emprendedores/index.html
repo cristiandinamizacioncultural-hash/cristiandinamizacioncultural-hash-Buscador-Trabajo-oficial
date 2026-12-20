@@ -40,6 +40,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 footer{text-align:center;color:var(--suave);font-size:13px;padding:24px 16px}
 a{color:var(--verde2)} .der{text-align:right}.peq{font-size:13px;color:var(--suave)}
 dialog{border:0;border-radius:16px;max-width:560px;width:94vw;max-height:92vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.alta-baja{text-align:center;border:2px solid var(--dorado)}
+.alta-baja button{font-size:18px;padding:14px 22px}
+.envio{display:grid;gap:8px;margin-top:12px}
+.envio button{width:100%}
+button.whatsapp{background:#1faa55}button.telegram{background:#229ed9}button.correo{background:var(--verde2)}
+button.sin-configurar{background:#eee;color:var(--suave);border:1px dashed var(--borde)}
 </style>
 </head>
 <body>
@@ -55,6 +62,11 @@ dialog{border:0;border-radius:16px;max-width:560px;width:94vw;max-height:92vh;ov
 <div class="aviso" id="avisoModo"></div>
 
 <section id="v-escaparate">
+  <div class="carta alta-baja">
+    <h2 style="margin:0 0 6px">¿Eres un pequeño emprendedor?</h2>
+    <p class="peq" style="margin:0 0 12px">Pide tu tienda gratis o pide parar la tuya. Tu mensaje llega a Cristian, que la pone en marcha o la para desde su panel de control.</p>
+    <button onclick="abrirAltaBaja()">Darme de alta o de baja</button>
+  </div>
   <div class="carta">
     <label for="selTienda">Tienda</label>
     <select id="selTienda" onchange="cambiarTienda(this.value)"></select>
@@ -124,8 +136,35 @@ dialog{border:0;border-radius:16px;max-width:560px;width:94vw;max-height:92vh;ov
   <div id="controlCuerpo"></div></div>
 </section>
 </main>
+
+<dialog id="dlgAltaBaja" aria-labelledby="tituloAltaBaja">
+  <h2 id="tituloAltaBaja" style="margin-top:0">Darme de alta o de baja</h2>
+  <p class="peq">Rellena estos datos y elige por dónde enviarlos. El mensaje va ya escrito a Cristian, dueño de la plataforma, que pondrá en marcha o parará tu tienda desde su panel de control. Todo gratis.</p>
+  <label>¿Qué quieres pedir?</label>
+  <select id="abTipo">
+    <option value="alta">Darme de alta: quiero mi tienda gratis</option>
+    <option value="baja">Darme de baja: quiero parar mi tienda</option>
+  </select>
+  <div class="fila2">
+    <div><label>Tu nombre</label><input id="abNombre" autocomplete="name" placeholder="Ej.: María López"></div>
+    <div><label>Nombre de tu tienda</label><input id="abTienda" placeholder="Ej.: Mieles de María"></div>
+  </div>
+  <label>Tu teléfono o correo de contacto</label>
+  <input id="abContacto" autocomplete="email" placeholder="Para que Cristian te responda">
+  <label>Mensaje (opcional)</label>
+  <textarea id="abMensaje" rows="3" placeholder="Ej.: Vendo miel y aceite en el Valle de Lecrín."></textarea>
+  <div class="envio">
+    <button class="whatsapp" onclick="enviarAltaBaja('whatsapp')">Enviar por WhatsApp</button>
+    <button class="telegram" id="btnAltaTelegram" onclick="enviarAltaBaja('telegram')">Enviar por Telegram</button>
+    <button class="correo" onclick="enviarAltaBaja('correo')">Enviar por correo</button>
+    <button class="sec" onclick="copiarAltaBaja()">Copiar el mensaje</button>
+    <button class="sec" onclick="document.getElementById('dlgAltaBaja').close()">Cancelar</button>
+  </div>
+  <p class="peq" id="abAviso"></p>
+</dialog>
+
 <footer>Aplicación gratuita hecha por Cristian Mindrut Mindrut para pequeños emprendedores.<br>
-Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v1 · 20/12/2026</span></footer>
+Versión GitHub sin IA · plantillas inteligentes · pago sin tarjeta · <span id="version">v2 · 20/12/2026</span></footer>
 <script src="config.js"></script>
 <script>
 "use strict";
@@ -474,6 +513,49 @@ function crearClaveDueno(){const c=$("claveDueno").value;if(c.length<6)return al
 function abrirControl(){if(hash($("claveDueno").value)===E.ownerCode){controlAbierto=true;pintarControl()}
  else alert("Clave no coincide.")}
 function alternarTienda(id){const s=tienda(id);s.active=!s.active;guardar();pintarEscaparate();pintarControl()}
+/* Alta o baja: mensaje listo para Cristian por WhatsApp, Telegram o correo */
+function abrirAltaBaja(){const s=miTienda();
+ if(s&&!$("abTienda").value)$("abTienda").value=s.name;
+ if(s&&!$("abNombre").value)$("abNombre").value=s.ownerName||"";
+ if(s&&!$("abContacto").value)$("abContacto").value=s.email||"";
+ const tg=((window.TIENDA_CONFIG||{}).ownerTelegram||"").replace("@","").trim();
+ const btn=$("btnAltaTelegram");
+ btn.textContent=tg?"Enviar por Telegram":"Enviar por Telegram (pendiente de configurar)";
+ btn.classList.toggle("sin-configurar",!tg);
+ $("abAviso").textContent=tg?"":"El Telegram de Cristian aún no está configurado: usa WhatsApp o correo.";
+ const d=$("dlgAltaBaja");if(d.showModal)d.showModal();else d.setAttribute("open","")}
+function textoAltaBaja(){const tipo=$("abTipo").value,nombre=$("abNombre").value.trim(),
+ tiendaN=$("abTienda").value.trim(),contacto=$("abContacto").value.trim(),mensaje=$("abMensaje").value.trim();
+ if(!nombre||!tiendaN||!contacto){alert("Rellena tu nombre, el nombre de tu tienda y tu teléfono o correo de contacto.");return null}
+ const lineas=[tipo==="alta"
+   ?"Hola Cristian, quiero darme de ALTA en tu tienda para emprendedores."
+   :"Hola Cristian, quiero darme de BAJA y parar mi tienda.",
+  "Nombre: "+nombre,"Tienda: "+tiendaN,"Contacto: "+contacto];
+ if(mensaje)lineas.push("Mensaje: "+mensaje);
+ lineas.push(tipo==="alta"
+   ?"¿Me pones la tienda en marcha desde tu panel de control? Gracias."
+   :"¿Me paras la tienda desde tu panel de control? Gracias.");
+ return lineas.join("\n")}
+function enviarAltaBaja(canal){const cfg=window.TIENDA_CONFIG||{},texto=textoAltaBaja();
+ if(!texto)return;
+ if(canal==="whatsapp"){
+  const num=String(cfg.ownerWhatsApp||"").replace(/\D/g,"");
+  if(!num)return alert("El WhatsApp de Cristian aún no está configurado: usa el correo.");
+  window.open("https://wa.me/"+num+"?text="+encodeURIComponent(texto),"_blank")}
+ else if(canal==="telegram"){
+  const tg=String(cfg.ownerTelegram||"").replace("@","").trim();
+  if(!tg)return alert("Cristian aún no ha configurado su usuario de Telegram en esta página. Envía tu solicitud por WhatsApp o por correo, por favor.");
+  window.open("https://t.me/share/url?url="+encodeURIComponent(location.href)+"&text="+encodeURIComponent(texto),"_blank")}
+ else{
+  const correo=String(cfg.ownerEmail||"").trim();
+  if(!correo)return alert("El correo de Cristian aún no está configurado: usa WhatsApp.");
+  const asunto=($("abTipo").value==="alta"?"Alta":"Baja")+" de tienda: "+$("abTienda").value.trim();
+  location.href="mailto:"+correo+"?subject="+encodeURIComponent(asunto)+"&body="+encodeURIComponent(texto)}}
+function copiarAltaBaja(){const texto=textoAltaBaja();if(!texto)return;
+ if(navigator.clipboard)navigator.clipboard.writeText(texto).then(
+  ()=>{$("abAviso").textContent="Mensaje copiado. Pégalo donde quieras enviarlo."},
+  ()=>{$("abAviso").textContent=texto});
+ else $("abAviso").textContent=texto}
 /* Arranque */
 avisoModo();pintarEscaparate();pintarSesion();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
